@@ -1262,8 +1262,8 @@
           <button type="button" class="flow-node is-primary" onclick="goView('v0')">
             <span class="flow-node-num">0</span>
             <div class="flow-node-body">
-              <div class="flow-node-title"><span>Estimates + Material Estimate (Editable)</span><span class="flow-node-link">Ir a Paso 0 →</span></div>
-              <p class="flow-node-desc">El vendedor arma los <strong>Line items</strong> del cliente y ajusta el <strong>Material estimate</strong> interno (cantidades, cobertura, costos, ítems extra). Al aprobar (<em>Approve</em>), los materiales pasan al proyecto <strong>sin crear POs automáticas</strong>.</p>
+              <div class="flow-node-title"><span>Estimates + Material, Labor (Horas/Nivel), Overhead 15% &amp; Approval</span><span class="flow-node-link">Ir a Paso 0 →</span></div>
+              <p class="flow-node-desc">Incluye <strong>Material estimate editable</strong>, <strong>Mano de obra por horas y nivel</strong> (económico → especialista), <strong>Overhead 15%</strong> de vehículos (oculto para vendedores) y <strong>aprobación de Supervisor/Admin</strong> con nota obligatoria si baja del profit mínimo.</p>
             </div>
           </button>
 
@@ -1404,15 +1404,23 @@
         <div class="ez-doc-statusbar">
           <ol class="ez-doc-path">
             <li class="ez-doc-path-item"><span class="ez-doc-path-step is-done"><span class="ez-doc-path-dot"></span><span class="ez-doc-path-name">Created</span><span class="ez-doc-path-date">May 29</span></span><span class="ez-doc-path-line is-done"></span></li>
-            <li class="ez-doc-path-item"><span class="ez-doc-path-step is-done"><span class="ez-doc-path-dot"></span><span class="ez-doc-path-name">Sent</span></span><span class="ez-doc-path-line"></span></li>
-            <li class="ez-doc-path-item"><span class="ez-doc-path-step is-current"><span class="ez-doc-path-dot"></span><span class="ez-doc-path-name">Waiting for approval</span></span></li>
+            <li class="ez-doc-path-item"><span class="ez-doc-path-step is-done"><span class="ez-doc-path-dot"></span><span class="ez-doc-path-name">Sent</span></span><span class="ez-doc-path-line" id="estPathLine2"></span></li>
+            <li class="ez-doc-path-item"><span class="ez-doc-path-step is-current" id="estPathStep3"><span class="ez-doc-path-dot"></span><span class="ez-doc-path-name" id="estPathStep3Label">Waiting for approval</span></span></li>
           </ol>
           <div class="ez-doc-status-actions">
-            <button type="button" class="btn btn-primary btn-sm" onclick="approveEstimate()">Approve</button>
-            <button type="button" class="btn btn-light-outline btn-sm">Reject</button>
-            <button type="button" class="btn btn-light-outline btn-sm">Cancel estimate</button>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ez-ink-2);margin:0">
+              View as:
+              <select id="estRoleSelect" onchange="onEstRoleChange()" style="height:30px;padding:0 8px;border:1px solid var(--ez-line-2);border-radius:7px;background:var(--ez-white);font:inherit;font-size:12px;color:var(--ez-ink)">
+                <option value="admin" selected>Supervisor / Admin</option>
+                <option value="sales">Vendedor (Sales)</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" id="estApproveBtn" onclick="openApproveEstimateModal()">Approve</button>
+            <button type="button" class="btn btn-light-outline btn-sm" onclick="showToast('Estimate rejected')">Reject</button>
+            <button type="button" class="btn btn-light-outline btn-sm" onclick="showToast('Estimate cancelled')">Cancel estimate</button>
           </div>
         </div>
+        <div id="estApprovalBanner" class="ez-alert a-ok" style="display:none;margin-bottom:14px"></div>
 
         <div class="ez-doc-grid">
           <div class="ez-doc-main">
@@ -1539,6 +1547,37 @@
               </div>
             </section>
 
+            <section class="ez-doc-step ez-doc-step--internal">
+              <div class="ez-doc-step-head">
+                <span class="ez-doc-step-num ez-doc-step-num--internal">⏱</span>
+                <h2 class="ez-doc-step-title">Labor estimate (Hours by level)</h2>
+                <p class="ez-doc-step-sub">Internal · ordered from most economical to most expensive</p>
+                <span class="ez-inventory-pill is-low ez-doc-step-aside">Replaces flat labor · Not shown to customer</span>
+              </div>
+              <div class="ez-doc-step-body">
+                <div class="ez-doc-items">
+                  <div class="ez-doc-items-wrap">
+                    <table class="ez-doc-items-table">
+                      <thead>
+                        <tr>
+                          <th style="width:46%">Labor level (Economy → Specialist)</th>
+                          <th class="num" style="width:16%">Hours</th>
+                          <th class="num" style="width:16%">Rate / hr</th>
+                          <th class="num" style="width:16%">Subtotal</th>
+                          <th style="width:36px"></th>
+                        </tr>
+                      </thead>
+                      <tbody id="estLaborBody"></tbody>
+                    </table>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:4px">
+                    <button type="button" class="ez-doc-add-link" onclick="addEstLaborRow()">+ Add labor level</button>
+                    <span class="ez-doc-hint" id="estLaborHint">Total: 0 hrs · $0.00</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
             <section class="ez-doc-step">
               <div class="ez-doc-step-head">
                 <span class="ez-doc-step-num">4</span>
@@ -1571,7 +1610,26 @@
                 <div class="ez-doc-internal">
                   <div class="ez-doc-internal-title"><span class="dot dot-new"></span> Internal costing · not visible to the customer</div>
                   <div class="ez-doc-internal-row"><span>Est. material cost</span><strong id="estMatTotal">$1,192.00</strong></div>
-                  <div class="ez-doc-internal-row"><span>Gross material margin</span><strong id="estMarginPct" class="is-good">81.6%</strong></div>
+                  <div class="ez-doc-internal-row"><span>Est. labor cost (<span id="estLaborHrsSide">0</span> hrs)</span><strong id="estLaborTotal">$0.00</strong></div>
+                  <div class="ez-doc-internal-row" id="estOverheadRow" style="color:var(--ez-warning-ink)">
+                    <span>Overhead (Vehicles 15%) <small style="font-weight:600">🔒</small></span>
+                    <strong id="estOverheadTotal">$0.00</strong>
+                  </div>
+                  <div class="ez-doc-internal-row" style="border-top:1px dashed #e6c67c;padding-top:5px;margin-top:5px">
+                    <span>Total internal cost</span><strong id="estInternalTotal">$0.00</strong>
+                  </div>
+                  <div class="ez-doc-internal-row" style="align-items:center;margin-top:6px">
+                    <span>Min. profit target (%)</span>
+                    <input type="number" id="estMinProfitInput" min="0" max="90" step="1" value="30" oninput="updateEstMargin()" style="width:62px;height:26px;padding:0 6px;text-align:right;border:1px solid #e6c67c;border-radius:6px;background:#fff;font:inherit;font-weight:700;font-size:12.5px">
+                  </div>
+                  <div class="ez-doc-internal-row" style="margin-top:6px">
+                    <span>Projected profit</span>
+                    <span><strong id="estProfitAmt">$0.00</strong> (<strong id="estMarginPct" class="is-good">0.0%</strong>)</span>
+                  </div>
+                  <div id="estProfitAlert" style="margin-top:8px"></div>
+                  <div id="estSalesOverheadNotice" style="display:none;margin-top:6px;font-size:11.5px;color:var(--ez-ink-3)">
+                    Sales view: vehicle overhead (15%) is hidden and approval requires a Supervisor/Admin.
+                  </div>
                 </div>
                 <div class="ez-field"><label>Payment method <span class="ez-required-mark">*</span></label><select><option>Check</option><option>ACH / Wire</option><option>Credit Card</option></select></div>
                 <div class="ez-field"><label>Bank</label><select><option>Select a bank</option></select></div>
@@ -2631,6 +2689,41 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="modalApproveEstimate">
+  <div class="modal" style="max-width:540px">
+    <h3><span class="dot dot-new"></span> Approve Estimate (EST-INS-003011)</h3>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--ez-ink-2)">Supervisor / Administrator approval gate. Materials move to Project #3430 Needs without auto-creating POs.</p>
+    <div style="background:var(--ez-head-bg);border:1px solid var(--ez-line);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13px;display:flex;flex-direction:column;gap:5px">
+      <div style="display:flex;justify-content:space-between"><span>Estimate Revenue</span><strong id="appEstRev">$0.00</strong></div>
+      <div style="display:flex;justify-content:space-between"><span>Materials + Labor</span><strong id="appEstDirect">$0.00</strong></div>
+      <div style="display:flex;justify-content:space-between"><span>Overhead (Vehicles 15% — Admin only)</span><strong id="appEstOh">$0.00</strong></div>
+      <div style="display:flex;justify-content:space-between;border-top:1px solid var(--ez-line);padding-top:6px;margin-top:2px">
+        <span>Projected Net Profit vs Min (<span id="appEstMinPct">30</span>%)</span>
+        <strong id="appEstProfitLine">$0.00 (0%)</strong>
+      </div>
+    </div>
+    <div class="ez-alert a-danger" id="appEstLowProfitWarn" style="display:none;margin-bottom:12px">
+      <span>⚠️</span>
+      <div id="appEstLowProfitText"></div>
+    </div>
+    <div class="form-row">
+      <label for="appEstApprover">Approved by (Supervisor / Admin)</label>
+      <select id="appEstApprover">
+        <option value="Supervisor — Ops Manager">Supervisor — Ops Manager</option>
+        <option value="Administrator — General Manager">Administrator — General Manager</option>
+      </select>
+    </div>
+    <div class="form-row" id="appEstNoteRow" style="display:none">
+      <label for="appEstOverrideNote">Reason for approving below minimum profit <span class="ez-required-mark">*</span></label>
+      <textarea id="appEstOverrideNote" rows="3" placeholder="Explain why this estimate is being approved below the configured minimum profit (e.g. strategic repeat customer, bundled multi-job discount)..." style="width:100%;padding:8px 10px;border:1px solid var(--ez-line-2);border-radius:8px;font:inherit;font-size:13.5px"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-light-outline btn-44" onclick="closeModal('modalApproveEstimate')">Cancel</button>
+      <button type="button" class="btn btn-primary btn-44" onclick="confirmApproveEstimate()">Confirm Approval</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2942,12 +3035,89 @@
     `;
   }
 
-  /* Approve: marks Estimate approved, syncs Needs for Project #3430, and jumps to Step 2 */
-  function approveEstimate() {
+  /* Approve: Supervisor / Admin gate with mandatory note when below minimum profit */
+  let estApprovalRecord = null;
+
+  function getEstimateFinancials() {
+    const rev = typeof estSubtotalValue === 'number' ? estSubtotalValue : 0;
+    const mat = typeof estMaterialTotal === 'number' ? estMaterialTotal : 0;
+    const labor = estLaborRows.reduce((s, r) => s + ((parseFloat(r.hours) || 0) * getLaborLevel(r.levelId).rate), 0);
+    const laborHours = estLaborRows.reduce((s, r) => s + (parseFloat(r.hours) || 0), 0);
+    const direct = mat + labor;
+    const overhead = direct * 0.15;
+    const totalInternal = direct + overhead;
+    const netProfit = rev - totalInternal;
+    const netProfitPct = rev > 0 ? (netProfit / rev) * 100 : 0;
+    const salesProfit = rev - direct;
+    const salesProfitPct = rev > 0 ? (salesProfit / rev) * 100 : 0;
+    const minProfitPct = Math.max(0, parseFloat(document.getElementById('estMinProfitInput')?.value || '30') || 0);
+    return { rev, mat, labor, laborHours, direct, overhead, totalInternal, netProfit, netProfitPct, salesProfit, salesProfitPct, minProfitPct };
+  }
+
+  function openApproveEstimateModal() {
+    const role = document.getElementById('estRoleSelect')?.value || 'admin';
+    if (role === 'sales') {
+      showToast('⛔ Only Supervisors or Administrators can approve estimates');
+      return;
+    }
+    const f = getEstimateFinancials();
+    document.getElementById('appEstRev').textContent = estMoney(f.rev);
+    document.getElementById('appEstDirect').textContent = estMoney(f.direct);
+    document.getElementById('appEstOh').textContent = estMoney(f.overhead);
+    document.getElementById('appEstMinPct').textContent = f.minProfitPct;
+    document.getElementById('appEstProfitLine').textContent = `${estMoney(f.netProfit)} (${f.netProfitPct.toFixed(1)}%)`;
+    document.getElementById('appEstProfitLine').style.color = f.netProfitPct < f.minProfitPct ? 'var(--ez-danger)' : 'var(--ez-green)';
+
+    const belowMin = f.netProfitPct < f.minProfitPct;
+    document.getElementById('appEstLowProfitWarn').style.display = belowMin ? 'flex' : 'none';
+    document.getElementById('appEstLowProfitText').innerHTML =
+      `<strong>Below minimum profit (${f.netProfitPct.toFixed(1)}% &lt; ${f.minProfitPct}%):</strong> You must enter a justification note explaining why this estimate is being approved below target.`;
+    document.getElementById('appEstNoteRow').style.display = belowMin ? 'block' : 'none';
+    document.getElementById('appEstOverrideNote').value = '';
+    openModal('modalApproveEstimate');
+  }
+
+  function confirmApproveEstimate() {
+    const f = getEstimateFinancials();
+    const belowMin = f.netProfitPct < f.minProfitPct;
+    const note = (document.getElementById('appEstOverrideNote')?.value || '').trim();
+    const approver = document.getElementById('appEstApprover')?.value || 'Supervisor';
+    if (belowMin && !note) {
+      showToast('⚠️ Enter a justification note to approve below minimum profit');
+      document.getElementById('appEstOverrideNote').focus();
+      return;
+    }
     estimateApproved = true;
+    estApprovalRecord = {
+      approver,
+      profitPct: f.netProfitPct,
+      minProfitPct: f.minProfitPct,
+      belowMin,
+      note,
+      at: typeof nowStamp === 'function' ? nowStamp() : 'Today'
+    };
+    closeModal('modalApproveEstimate');
+    const step3 = document.getElementById('estPathStep3');
+    const line2 = document.getElementById('estPathLine2');
+    const label3 = document.getElementById('estPathStep3Label');
+    if (step3) { step3.classList.remove('is-current'); step3.classList.add('is-done'); }
+    if (line2) line2.classList.add('is-done');
+    if (label3) label3.textContent = 'Approved';
+    const banner = document.getElementById('estApprovalBanner');
+    if (banner) {
+      banner.style.display = 'flex';
+      banner.className = belowMin ? 'ez-alert a-warn' : 'ez-alert a-ok';
+      banner.innerHTML = belowMin
+        ? `<span>⚠️</span><div><strong>Approved below min profit (${f.netProfitPct.toFixed(1)}% &lt; ${f.minProfitPct}%)</strong> by <strong>${estEsc(approver)}</strong> · Reason: <em>"${estEsc(note)}"</em></div>`
+        : `<span>✓</span><div><strong>Approved</strong> by <strong>${estEsc(approver)}</strong> (${f.netProfitPct.toFixed(1)}% projected profit ≥ ${f.minProfitPct}% min).</div>`;
+    }
     syncNeedsFromEstimate();
-    showToast('Estimate EST-INS-003011 approved → ' + needsData.length + ' materials synced to Project #3430 Needs');
+    showToast(`Estimate approved by ${approver} → ${needsData.length} materials synced to Project #3430 Needs`);
     goView('v2');
+  }
+
+  function approveEstimate() {
+    openApproveEstimateModal();
   }
 
   function saveCalcSFNeed() {
@@ -3168,10 +3338,108 @@
     updateEstMargin();
     if (typeof renderClosing === 'function' && closingRows.length) renderClosing();
   }
+  /* ===== Labor estimate: hours by level (most economical → most expensive) ===== */
+  const EST_LABOR_LEVELS = [
+    { id: 'l1', label: 'Level 1 — Economy / Apprentice Helper', rate: 28 },
+    { id: 'l2', label: 'Level 2 — Standard Installer', rate: 42 },
+    { id: 'l3', label: 'Level 3 — Senior / Lead Tech', rate: 58 },
+    { id: 'l4', label: 'Level 4 — Specialist (Spray Foam / Fireplace)', rate: 75 }
+  ];
+  const estLaborRows = [
+    { levelId: 'l1', hours: 12 },
+    { levelId: 'l2', hours: 16 },
+    { levelId: 'l3', hours: 8 }
+  ];
+  function getLaborLevel(id) {
+    return EST_LABOR_LEVELS.find(l => l.id === id) || EST_LABOR_LEVELS[0];
+  }
+  function renderEstLabor() {
+    const body = document.getElementById('estLaborBody');
+    if (!body) return;
+    body.innerHTML = estLaborRows.map((r, i) => {
+      const lvl = getLaborLevel(r.levelId);
+      const sub = (parseFloat(r.hours) || 0) * lvl.rate;
+      return `<tr>
+        <td>
+          <select style="width:100%;height:34px;padding:0 8px;border:1px solid var(--ez-line-subtle);border-radius:6px;background:var(--ez-white);font:inherit;font-size:13px" onchange="estLaborRows[${i}].levelId=this.value;renderEstLabor()">
+            ${EST_LABOR_LEVELS.map(l => `<option value="${l.id}" ${l.id === r.levelId ? 'selected' : ''}>${estEsc(l.label)} ($${l.rate}/hr)</option>`).join('')}
+          </select>
+        </td>
+        <td class="num"><input type="number" min="0" step="0.5" class="ez-doc-cell-input" style="height:34px" value="${r.hours}" aria-label="Labor hours" oninput="estLaborRows[${i}].hours=parseFloat(this.value)||0;updateEstLaborTotals(${i})"></td>
+        <td class="num" style="padding-top:16px;color:var(--ez-ink-2);font-variant-numeric:tabular-nums">$${lvl.rate.toFixed(2)}/hr</td>
+        <td class="num ez-doc-amount" id="estLaborSub_${i}">${estMoney(sub)}</td>
+        <td style="text-align:center"><button type="button" class="ez-doc-icon-btn" title="Remove labor level" onclick="estLaborRows.splice(${i},1);renderEstLabor()">🗑</button></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--ez-ink-3);padding:12px">No labor hours added yet.</td></tr>';
+    updateEstLaborTotals();
+  }
+  function addEstLaborRow() {
+    estLaborRows.push({ levelId: 'l2', hours: 8 });
+    renderEstLabor();
+  }
+  function updateEstLaborTotals(changedIdx) {
+    if (typeof changedIdx === 'number' && estLaborRows[changedIdx]) {
+      const r = estLaborRows[changedIdx];
+      const el = document.getElementById('estLaborSub_' + changedIdx);
+      if (el) el.textContent = estMoney((parseFloat(r.hours) || 0) * getLaborLevel(r.levelId).rate);
+    }
+    const hrs = estLaborRows.reduce((s, r) => s + (parseFloat(r.hours) || 0), 0);
+    const total = estLaborRows.reduce((s, r) => s + ((parseFloat(r.hours) || 0) * getLaborLevel(r.levelId).rate), 0);
+    const hint = document.getElementById('estLaborHint');
+    if (hint) hint.textContent = `Total: ${hrs} hrs · ${estMoney(total)}`;
+    updateEstMargin();
+  }
+
+  function onEstRoleChange() {
+    const role = document.getElementById('estRoleSelect')?.value || 'admin';
+    const isSales = role === 'sales';
+    const ohRow = document.getElementById('estOverheadRow');
+    const salesNotice = document.getElementById('estSalesOverheadNotice');
+    const minInp = document.getElementById('estMinProfitInput');
+    const appBtn = document.getElementById('estApproveBtn');
+    if (ohRow) ohRow.style.display = isSales ? 'none' : 'flex';
+    if (salesNotice) salesNotice.style.display = isSales ? 'block' : 'none';
+    if (minInp) minInp.disabled = isSales;
+    if (appBtn) {
+      appBtn.title = isSales ? 'Only Supervisors or Administrators can approve estimates' : 'Approve estimate';
+      appBtn.style.opacity = isSales ? '0.55' : '1';
+    }
+    updateEstMargin();
+  }
+
   let estSubtotalValue = 6485, estMaterialTotal = 0;
   function updateEstMargin() {
-    const el = document.getElementById('estMarginPct');
-    el.textContent = estSubtotalValue > 0 ? `${Math.max(0, ((estSubtotalValue - estMaterialTotal) / estSubtotalValue) * 100).toFixed(1)}%` : '—';
+    const f = getEstimateFinancials();
+    const isSales = (document.getElementById('estRoleSelect')?.value || 'admin') === 'sales';
+    const shownCost = isSales ? f.direct : f.totalInternal;
+    const shownProfit = isSales ? f.salesProfit : f.netProfit;
+    const shownPct = isSales ? f.salesProfitPct : f.netProfitPct;
+
+    const elLaborHrs = document.getElementById('estLaborHrsSide');
+    const elLabor = document.getElementById('estLaborTotal');
+    const elOh = document.getElementById('estOverheadTotal');
+    const elInt = document.getElementById('estInternalTotal');
+    const elProfitAmt = document.getElementById('estProfitAmt');
+    const elPct = document.getElementById('estMarginPct');
+    const elAlert = document.getElementById('estProfitAlert');
+
+    if (elLaborHrs) elLaborHrs.textContent = f.laborHours;
+    if (elLabor) elLabor.textContent = estMoney(f.labor);
+    if (elOh) elOh.textContent = estMoney(f.overhead);
+    if (elInt) elInt.textContent = estMoney(shownCost);
+    if (elProfitAmt) elProfitAmt.textContent = estMoney(shownProfit);
+    if (elPct) {
+      elPct.textContent = f.rev > 0 ? `${shownPct.toFixed(1)}%` : '—';
+      elPct.style.color = f.netProfitPct < f.minProfitPct ? 'var(--ez-danger)' : 'var(--ez-green)';
+    }
+    if (elAlert) {
+      if (f.netProfitPct < f.minProfitPct) {
+        elAlert.innerHTML = `<span class="ez-status-pill is-overdue" style="width:100%;justify-content:center">⚠️ Below min profit (${f.minProfitPct}%) — Note required on approval</span>`;
+      } else {
+        elAlert.innerHTML = `<span class="ez-status-pill is-paid" style="width:100%;justify-content:center">✓ Above min profit (${f.minProfitPct}%)</span>`;
+      }
+    }
+    if (typeof renderClosing === 'function' && closingRows.length) renderClosing();
   }
 
   function toggleEstPicker(show) {
@@ -4876,9 +5144,11 @@
       </tr>`;
     }
 
-    // Update KPI Strip
-    const revenue = typeof estSubtotalValue === 'number' ? estSubtotalValue : 0;
-    const grossProfit = revenue - totalSpent;
+    // Update KPI Strip (includes Labor + 15% Vehicle Overhead in full Project P&L)
+    const fin = typeof getEstimateFinancials === 'function' ? getEstimateFinancials() : { rev: estSubtotalValue || 0, labor: 0, overhead: 0 };
+    const revenue = fin.rev;
+    const totalJobCost = totalSpent + fin.labor + ((totalSpent + fin.labor) * 0.15);
+    const grossProfit = revenue - totalJobCost;
     const marginPct = revenue > 0 ? ((grossProfit / revenue) * 100).toFixed(1) : '0.0';
     document.getElementById('clKpiEst').textContent = estMoney(totalEstCost);
     document.getElementById('clKpiEstSub').textContent = `${closingRows.length} material(s) · EST-INS-003011`;
@@ -4893,7 +5163,7 @@
         : '<span class="ez-status-pill is-neutral">En presupuesto</span>';
     document.getElementById('clKpiProfit').textContent = grossProfit >= 0 ? `+${estMoney(grossProfit)}` : `-${estMoney(Math.abs(grossProfit))}`;
     document.getElementById('clKpiProfit').style.color = grossProfit >= 0 ? 'var(--ez-green)' : 'var(--ez-danger)';
-    document.getElementById('clKpiProfitSub').textContent = `Estimate ${estMoney(revenue)} − Spent ${estMoney(totalSpent)} (${marginPct}% margin)`;
+    document.getElementById('clKpiProfitSub').textContent = `Rev ${estMoney(revenue)} − (Mat + Labor + 15% OH ${estMoney(totalJobCost)}) · ${marginPct}%`;
 
     // Update Closing block alert
     const alertEl = document.getElementById('closingBlockAlert');
@@ -4918,8 +5188,10 @@
   }
 
   renderGlobalTable();
+  renderEstLabor();
   onEstCategoryChange();
   renderEstLines();
+  onEstRoleChange();
   renderPoList();
   renderPoDetail();
 </script>
