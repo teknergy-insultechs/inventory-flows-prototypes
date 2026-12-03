@@ -1317,13 +1317,23 @@
             </div>
           </button>
 
-          <div class="flow-arrow"><div class="flow-arrow-line"></div><span>Fin de obra y conciliación</span><div class="flow-arrow-head">▼</div></div>
+          <div class="flow-arrow"><div class="flow-arrow-line"></div><span>Fin de obra y conciliación de stock</span><div class="flow-arrow-head">▼</div></div>
 
           <button type="button" class="flow-node" onclick="goView('v5')">
-            <span class="flow-node-num">4</span>
+            <span class="flow-node-num">4A</span>
             <div class="flow-node-body">
-              <div class="flow-node-title"><span>Closing, Merma &amp; Ganancia / Pérdida</span><span class="flow-node-link">Ir a Paso 4 →</span></div>
-              <p class="flow-node-desc">Registra <strong>cuánto se usó</strong> y <strong>cuánto sobró</strong>. Si queda sobrante, bloquea cierre hasta agendar <em>Return / Pickup</em> (recuperando costo) y calcula <strong>gasto real, varianza (Ganancia / Pérdida) y margen del proyecto</strong>.</p>
+              <div class="flow-node-title"><span>Closing &amp; Merma (Consumo y Sobrante)</span><span class="flow-node-link">Ir a Paso 4 →</span></div>
+              <p class="flow-node-desc">Registra <strong>cuánto material se usó</strong> y <strong>cuánto sobró</strong> en obra. Si queda sobrante, bloquea el cierre hasta agendar <em>Return / Pickup</em> (devolución a bodega o transferencia a otra obra).</p>
+            </div>
+          </button>
+
+          <div class="flow-arrow"><div class="flow-arrow-line"></div><span>Cálculo financiero del proyecto</span><div class="flow-arrow-head">▼</div></div>
+
+          <button type="button" class="flow-node is-decision" onclick="goView('v5')">
+            <span class="flow-node-num">4B</span>
+            <div class="flow-node-body">
+              <div class="flow-node-title"><span>P&amp;L · Ganancia / Pérdida y Margen</span><span class="flow-node-link">Ver P&amp;L →</span></div>
+              <p class="flow-node-desc">Cruza <strong>Presupuesto estimado vs. Gasto real</strong> (recuperando el costo de lo devuelto) para mostrar al instante si el proyecto tuvo <strong>Ganancia (Under budget)</strong> o <strong>Pérdida / Merma (Over budget)</strong> y su <strong>Gross Profit (%)</strong>.</p>
             </div>
           </button>
 
