@@ -2490,9 +2490,54 @@
           <div style="margin-top:4px" id="clKpiVarBadge"></div>
         </div>
         <div>
-          <dt>Project Gross Profit (Revenue − Mat.)</dt>
+          <dt>Project Net Profit (P&amp;L)</dt>
           <dd id="clKpiProfit">$0.00</dd>
           <div style="font-size:12px;color:var(--ez-ink-3);margin-top:3px" id="clKpiProfitSub">0% margin</div>
+        </div>
+      </div>
+
+      <!-- Full Job Cost Breakdown: Labor (Hours/Level) + 15% Vehicle Overhead + Net P&L -->
+      <div class="ez-card" style="margin-bottom:14px">
+        <div class="ez-card-head">
+          <h2 class="ez-card-title"><span class="dot dot-new"></span> Job Cost Breakdown &amp; P&amp;L (Materials + Labor + Overhead 15%)</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span id="clMinProfitBadge"></span>
+            <button class="btn btn-light-outline btn-sm" onclick="goView('v0')">← Edit Labor / Min Profit in Estimate</button>
+          </div>
+        </div>
+        <div class="grid-eq" style="margin-bottom:0">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>LABOR LEVEL (FROM ESTIMATE)</th>
+                  <th style="text-align:right">HOURS</th>
+                  <th style="text-align:right">RATE / HR</th>
+                  <th style="text-align:right">COST</th>
+                </tr>
+              </thead>
+              <tbody id="closingLaborBody"></tbody>
+              <tfoot id="closingLaborFoot"></tfoot>
+            </table>
+          </div>
+          <div style="background:var(--ez-head-bg);border:1px solid var(--ez-line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:7px;font-size:13.5px">
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--ez-ink-2)">Estimate Revenue (Customer Price)</span><strong id="clPnlRev">$0.00</strong></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--ez-ink-2)">− Actual Material Spent</span><strong id="clPnlMat">$0.00</strong></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--ez-ink-2)">− Labor Cost (<span id="clPnlLaborHrs">0</span> hrs)</span><strong id="clPnlLabor">$0.00</strong></div>
+            <div id="clPnlOhRow" style="display:flex;justify-content:space-between;color:var(--ez-warning-ink)">
+              <span>− Vehicle Overhead (15%) <small style="font-weight:600">🔒 Admin/Sup</small></span>
+              <strong id="clPnlOh">$0.00</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-top:1px dashed var(--ez-line-2);padding-top:7px;margin-top:2px">
+              <span style="font-weight:600;color:var(--ez-ink-2)">Total Job Cost</span>
+              <strong id="clPnlTotalCost">$0.00</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-top:1px solid var(--ez-line);padding-top:8px;margin-top:2px;font-size:16px">
+              <strong>Net Project Profit / Loss</strong>
+              <strong id="clPnlNet">$0.00 (0.0%)</strong>
+            </div>
+            <div id="clPnlApprovalNote" style="display:none;margin-top:4px;padding:8px 10px;border-radius:8px;background:var(--ez-warning-bg);color:var(--ez-warning-ink);font-size:12px"></div>
+          </div>
         </div>
       </div>
 
@@ -5144,12 +5189,19 @@
       </tr>`;
     }
 
-    // Update KPI Strip (includes Labor + 15% Vehicle Overhead in full Project P&L)
-    const fin = typeof getEstimateFinancials === 'function' ? getEstimateFinancials() : { rev: estSubtotalValue || 0, labor: 0, overhead: 0 };
+    // Update KPI Strip & Full Job P&L Breakdown (Materials + Labor + 15% Vehicle Overhead)
+    const fin = typeof getEstimateFinancials === 'function' ? getEstimateFinancials() : { rev: estSubtotalValue || 0, labor: 0, laborHours: 0, minProfitPct: 30 };
+    const isSales = (document.getElementById('estRoleSelect')?.value || 'admin') === 'sales';
     const revenue = fin.rev;
-    const totalJobCost = totalSpent + fin.labor + ((totalSpent + fin.labor) * 0.15);
-    const grossProfit = revenue - totalJobCost;
-    const marginPct = revenue > 0 ? ((grossProfit / revenue) * 100).toFixed(1) : '0.0';
+    const actualDirect = totalSpent + fin.labor;
+    const actualOverhead = actualDirect * 0.15;
+    const totalJobCost = isSales ? actualDirect : (actualDirect + actualOverhead);
+    const realTotalJobCost = actualDirect + actualOverhead;
+    const netProfit = revenue - totalJobCost;
+    const realNetProfit = revenue - realTotalJobCost;
+    const marginPct = revenue > 0 ? ((netProfit / revenue) * 100).toFixed(1) : '0.0';
+    const realMarginPct = revenue > 0 ? ((realNetProfit / revenue) * 100) : 0;
+
     document.getElementById('clKpiEst').textContent = estMoney(totalEstCost);
     document.getElementById('clKpiEstSub').textContent = `${closingRows.length} material(s) · EST-INS-003011`;
     document.getElementById('clKpiSpent').textContent = estMoney(totalSpent);
@@ -5161,9 +5213,64 @@
       : netMatDiff < -0.005
         ? '<span class="ez-status-pill is-overdue">Pérdida / Merma (Over budget)</span>'
         : '<span class="ez-status-pill is-neutral">En presupuesto</span>';
-    document.getElementById('clKpiProfit').textContent = grossProfit >= 0 ? `+${estMoney(grossProfit)}` : `-${estMoney(Math.abs(grossProfit))}`;
-    document.getElementById('clKpiProfit').style.color = grossProfit >= 0 ? 'var(--ez-green)' : 'var(--ez-danger)';
-    document.getElementById('clKpiProfitSub').textContent = `Rev ${estMoney(revenue)} − (Mat + Labor + 15% OH ${estMoney(totalJobCost)}) · ${marginPct}%`;
+    document.getElementById('clKpiProfit').textContent = netProfit >= 0 ? `+${estMoney(netProfit)}` : `-${estMoney(Math.abs(netProfit))}`;
+    document.getElementById('clKpiProfit').style.color = netProfit >= 0 ? 'var(--ez-green)' : 'var(--ez-danger)';
+    document.getElementById('clKpiProfitSub').textContent = isSales
+      ? `Rev ${estMoney(revenue)} − (Mat + Labor ${estMoney(totalJobCost)}) · ${marginPct}%`
+      : `Rev ${estMoney(revenue)} − (Mat + Labor + 15% OH ${estMoney(totalJobCost)}) · ${marginPct}%`;
+
+    // Render Labor Breakdown Table in Closing
+    const clLaborBody = document.getElementById('closingLaborBody');
+    const clLaborFoot = document.getElementById('closingLaborFoot');
+    if (clLaborBody && typeof estLaborRows !== 'undefined') {
+      clLaborBody.innerHTML = estLaborRows.map(lr => {
+        const lvl = getLaborLevel(lr.levelId);
+        const hrs = parseFloat(lr.hours) || 0;
+        return `<tr>
+          <td><strong>${estEsc(lvl.label)}</strong></td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums">${hrs} hrs</td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums">$${lvl.rate.toFixed(2)}</td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums"><strong>${estMoney(hrs * lvl.rate)}</strong></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--ez-ink-3)">No labor hours configured.</td></tr>';
+      if (clLaborFoot) {
+        clLaborFoot.innerHTML = `<tr style="background:var(--ez-head-bg);font-weight:700">
+          <td>Total Labor</td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums">${fin.laborHours} hrs</td>
+          <td></td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums">${estMoney(fin.labor)}</td>
+        </tr>`;
+      }
+    }
+
+    // Render P&L Summary Box in Closing
+    if (document.getElementById('clPnlRev')) {
+      document.getElementById('clPnlRev').textContent = estMoney(revenue);
+      document.getElementById('clPnlMat').textContent = estMoney(totalSpent);
+      document.getElementById('clPnlLaborHrs').textContent = fin.laborHours;
+      document.getElementById('clPnlLabor').textContent = estMoney(fin.labor);
+      document.getElementById('clPnlOhRow').style.display = isSales ? 'none' : 'flex';
+      document.getElementById('clPnlOh').textContent = estMoney(actualOverhead);
+      document.getElementById('clPnlTotalCost').textContent = estMoney(totalJobCost);
+      const netEl = document.getElementById('clPnlNet');
+      netEl.textContent = `${netProfit >= 0 ? '+' : '-'}${estMoney(Math.abs(netProfit))} (${marginPct}%)`;
+      netEl.style.color = netProfit >= 0 ? 'var(--ez-green)' : 'var(--ez-danger)';
+      const minBadge = document.getElementById('clMinProfitBadge');
+      if (minBadge) {
+        minBadge.innerHTML = realMarginPct < fin.minProfitPct
+          ? `<span class="ez-status-pill is-overdue">⚠️ Below min profit (${realMarginPct.toFixed(1)}% &lt; ${fin.minProfitPct}%)</span>`
+          : `<span class="ez-status-pill is-paid">✓ Above min profit (${realMarginPct.toFixed(1)}% ≥ ${fin.minProfitPct}%)</span>`;
+      }
+      const noteEl = document.getElementById('clPnlApprovalNote');
+      if (noteEl) {
+        if (estApprovalRecord && estApprovalRecord.belowMin && estApprovalRecord.note) {
+          noteEl.style.display = 'block';
+          noteEl.innerHTML = `<strong>Approved below min profit</strong> by ${estEsc(estApprovalRecord.approver)} · Note: <em>"${estEsc(estApprovalRecord.note)}"</em>`;
+        } else {
+          noteEl.style.display = 'none';
+        }
+      }
+    }
 
     // Update Closing block alert
     const alertEl = document.getElementById('closingBlockAlert');
