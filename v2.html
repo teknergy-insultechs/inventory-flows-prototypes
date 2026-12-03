@@ -1658,8 +1658,12 @@
           <button class="ez-status-tab"><span class="dot dot-live"></span> Transferred Out</button>
         </div>
 
-        <div class="ez-card-head">
-          <span style="font-size:13px;color:var(--ez-ink-3)"><span id="needsSummary">3 items · Est. cost: <strong style="color:var(--ez-ink)">$1,392.00</strong></span></span>
+        <div class="ez-card-head" style="align-items:center;gap:12px">
+          <div id="needsSummary" style="display:inline-flex;align-items:center;gap:12px;padding:10px 16px;border-radius:11px;background:var(--ez-green-soft);border:1px solid #c5dfd0;color:var(--ez-green)">
+            <span style="font-size:13px;font-weight:600">3 items</span>
+            <span style="width:1px;height:18px;background:#b9d7c6"></span>
+            <span style="font-size:13px;font-weight:500">Est. material cost: <strong style="font-family:'Inter Tight',Inter,sans-serif;font-size:20px;font-weight:700;color:var(--ez-ink);margin-left:4px;font-variant-numeric:tabular-nums">$1,275.98</strong></span>
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-light-outline btn-sm" onclick="goView('v0')">← Edit Estimate (EST-INS-003011)</button>
             <button class="btn btn-primary btn-sm" onclick="openModal('modalCalcSF')"><span class="dot dot-new"></span> + Add Item (Pie Cuadrado → Bolsas)</button>
@@ -2780,7 +2784,11 @@
     `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ez-ink-3)">No materials in Estimate yet.</td></tr>';
     document.getElementById('selectedCount').textContent = `${needsData.filter(n => n.checked).length} item(s) selected`;
     const nt = needsData.reduce((a, n) => a + (n.qty * n.price), 0);
-    document.getElementById('needsSummary').innerHTML = `${needsData.length} items · Est. cost: <strong style="color:var(--ez-ink)">${estMoney(nt)}</strong>`;
+    document.getElementById('needsSummary').innerHTML = `
+      <span style="font-size:13.5px;font-weight:700">${needsData.length} ${needsData.length === 1 ? 'item' : 'items'}</span>
+      <span style="width:1px;height:18px;background:#b9d7c6"></span>
+      <span style="font-size:13.5px;font-weight:500">Est. material cost: <strong style="font-family:'Inter Tight',Inter,sans-serif;font-size:20px;font-weight:700;color:var(--ez-ink);margin-left:4px;font-variant-numeric:tabular-nums">${estMoney(nt)}</strong></span>
+    `;
   }
 
   /* Approve: marks Estimate approved, syncs Needs for Project #3430, and jumps to Step 2 */
