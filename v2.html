@@ -1137,7 +1137,7 @@
     </div>
     <button class="burger-btn" title="Menú">☰</button>
     <div class="ez-breadcrumb" id="breadcrumb">
-      <span>Materials</span> / <strong>Inventory</strong>
+      <span>Estimates</span> / <strong>Material estimate (Future)</strong>
     </div>
   </div>
   <div class="topbar-right">
@@ -1162,29 +1162,29 @@
       <span>▾</span>
     </button>
     <div class="ez-menu-list">
-      <button class="ez-menu-row" data-view="v0">
+      <button class="ez-menu-row active" data-view="v0">
         <span><span class="dot dot-new"></span> 0. Estimates (Material calc.)</span>
         <span class="menu-tag">Futuro</span>
       </button>
-      <button class="ez-menu-row active" data-view="v1">
-        <span><span class="dot dot-live"></span> 1. Inventory</span>
-        <span class="menu-tag">/inventory</span>
-      </button>
       <button class="ez-menu-row" data-view="v2">
-        <span><span class="dot dot-new"></span> 2. Project › Needs</span>
+        <span><span class="dot dot-new"></span> 1. Project › Needs</span>
         <span class="menu-tag">Proyecto</span>
       </button>
       <button class="ez-menu-row" data-view="v3">
-        <span><span class="dot dot-new"></span> 3. Purchase Orders</span>
+        <span><span class="dot dot-new"></span> 2. Purchase Orders</span>
         <span class="menu-tag">PO</span>
       </button>
       <button class="ez-menu-row" data-view="v4">
-        <span><span class="dot dot-new"></span> 4. Dispatch › Routes</span>
+        <span><span class="dot dot-new"></span> 3. Dispatch › Routes</span>
         <span class="menu-tag">Chofer</span>
       </button>
       <button class="ez-menu-row" data-view="v5">
-        <span><span class="dot dot-new"></span> 5. Closing &amp; Merma</span>
+        <span><span class="dot dot-new"></span> 4. Closing &amp; Merma</span>
         <span class="menu-tag">Cierre</span>
+      </button>
+      <button class="ez-menu-row" data-view="v1">
+        <span><span class="dot dot-live"></span> 5. Inventory</span>
+        <span class="menu-tag">/inventory</span>
       </button>
     </div>
 
@@ -1201,7 +1201,7 @@
   <main class="ez-main">
 
     <!-- ==================== PASO 0: ESTIMATES (FUTURO) ==================== -->
-    <section class="view-panel" id="v0">
+    <section class="view-panel active" id="v0">
       <div class="guide-box">
         <div class="guide-head">
           <h3 class="guide-title"><span class="dot dot-new"></span> Step 0 (Continuous improvement) — Material estimate inside Estimates</h3>
@@ -1359,18 +1359,32 @@
                     <table class="ez-doc-items-table">
                       <thead>
                         <tr>
-                          <th>Item</th>
-                          <th>Mapped physical material</th>
-                          <th>Coverage</th>
-                          <th class="num">Qty</th>
-                          <th class="num">Ref. cost</th>
-                          <th>Warehouse</th>
+                          <th style="width:20%">Item</th>
+                          <th style="width:28%">Mapped physical material</th>
+                          <th style="width:11%">Coverage</th>
+                          <th class="num" style="width:16%">Qty / Unit</th>
+                          <th class="num" style="width:14%">Ref. cost</th>
+                          <th style="width:8%">Warehouse</th>
+                          <th style="width:36px"></th>
                         </tr>
                       </thead>
                       <tbody id="estTableBody"></tbody>
                     </table>
                   </div>
-                  <p class="ez-doc-hint">Suggests materials from the Master Catalog and warehouse stock. Never creates POs: only when the Estimate is approved do they move to Needs (Step 2).</p>
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:4px">
+                    <div id="estMatPicker" class="ez-doc-items-picker" hidden style="flex:1;min-width:260px">
+                      <div class="ez-doc-items-picker-row">
+                        <select id="estMatPickerSelect" aria-label="Select a physical material to add"></select>
+                        <button type="button" class="ez-doc-link-btn" onclick="toggleEstMatPicker(false)">Cancel</button>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                      <button type="button" class="ez-doc-add-link" id="estMatAddBtn" onclick="toggleEstMatPicker(true)">+ Add material</button>
+                      <button type="button" class="ez-doc-link-btn" onclick="addCustomEstMaterial()">+ Custom material</button>
+                      <button type="button" class="ez-doc-link-btn" onclick="recalcEstimate(true)" style="color:var(--ez-ink-3)">↺ Reset from line items</button>
+                    </div>
+                  </div>
+                  <p class="ez-doc-hint">Edit quantities, costs, or add/remove materials directly. Changes sync live to Project Inventory (Step 2) without creating POs automatically.</p>
                 </div>
               </div>
             </section>
@@ -1421,15 +1435,15 @@
 
       <div class="footer-nav">
         <span></span>
-        <button class="btn btn-primary" onclick="goView('v1')">Siguiente: 1. Inventory →</button>
+        <button class="btn btn-primary" onclick="goView('v2')">Siguiente: 1. Project › Needs →</button>
       </div>
     </section>
 
-    <!-- ==================== PASO 1: INVENTARIO GLOBAL (/inventory) ==================== -->
-    <section class="view-panel active" id="v1">
+    <!-- ==================== PASO 5: INVENTARIO GLOBAL (/inventory) ==================== -->
+    <section class="view-panel" id="v1">
       <div class="guide-box">
         <div class="guide-head">
-          <h3 class="guide-title"><span class="dot dot-live"></span> Paso 1 — Inventario Global (<code>/inventory</code>)</h3>
+          <h3 class="guide-title"><span class="dot dot-live"></span> Paso 5 — Inventario Global (<code>/inventory</code>)</h3>
           <span class="ez-inventory-pill">Base ya implementada en la app</span>
         </div>
         <div class="guide-grid">
@@ -1554,16 +1568,16 @@
       </div>
 
       <div class="footer-nav">
-        <span></span>
-        <button class="btn btn-primary" onclick="goView('v2')">Siguiente: 2. Project › Needs →</button>
+        <button class="btn btn-light-outline" onclick="goView('v5')">← 4. Closing &amp; Merma</button>
+        <button class="btn btn-primary" onclick="goView('v0')">↻ Reiniciar recorrido</button>
       </div>
     </section>
 
-    <!-- ==================== PASO 2: PROJECT DETAIL > INVENTORY > NEEDS ==================== -->
+    <!-- ==================== PASO 1: PROJECT DETAIL > INVENTORY > NEEDS ==================== -->
     <section class="view-panel" id="v2">
       <div class="guide-box">
         <div class="guide-head">
-          <h3 class="guide-title"><span class="dot dot-new"></span> Paso 2 — Project Detail › Inventory › Needs (Consolidado en Proyecto Padre)</h3>
+          <h3 class="guide-title"><span class="dot dot-new"></span> Paso 1 — Project Detail › Inventory › Needs (Consolidado en Proyecto Padre)</h3>
           <span class="ez-inventory-pill is-low">Unifica orden de tabs + Pre-bid + Chequeo previo</span>
         </div>
         <div class="guide-grid">
@@ -1599,7 +1613,17 @@
           <div>
             <div style="font-size:12px;color:var(--ez-ink-3);font-weight:600">Project #3430 <span class="ez-inventory-pill is-info" style="margin-left:6px">In-Progress</span></div>
             <h2 class="ez-card-title" style="font-size:20px;margin-top:4px">742 Oakwood Ave, Northside</h2>
-            <div style="font-size:12.5px;color:var(--ez-ink-3);margin-top:4px">Customer: Apex Builders LLC · Distance to Central warehouse: 24 mi · <span class="dot dot-new"></span> Consolidado en Proyecto Padre</div>
+            <div style="font-size:12.5px;color:var(--ez-ink-3);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span>Customer: Apex Builders LLC</span> ·
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ez-ink-2);font-weight:600">
+                <span class="dot dot-new"></span> Distance to warehouse:
+                <select id="projectWhDistance" onchange="syncNeedsFromEstimate()" style="height:28px;padding:0 8px;border:1px solid var(--ez-line-2);border-radius:7px;background:var(--ez-white);font:inherit;font-size:12px;color:var(--ez-ink)">
+                  <option value="24" selected>24 mi (Near Central WH — Warehouse favored)</option>
+                  <option value="68">68 mi (Remote jobsite — Nearby Store / PO favored)</option>
+                </select>
+              </label>
+              · <span>Consolidado en Proyecto Padre</span>
+            </div>
           </div>
           <div style="display:flex;gap:8px">
             <button class="btn btn-light-outline btn-sm">Edit project</button>
@@ -1680,16 +1704,16 @@
       </div>
 
       <div class="footer-nav">
-        <button class="btn btn-light-outline" onclick="goView('v1')">← 1. Inventory</button>
-        <button class="btn btn-primary" onclick="goView('v3')">Siguiente: 3. Purchase Orders →</button>
+        <button class="btn btn-light-outline" onclick="goView('v0')">← 0. Estimates</button>
+        <button class="btn btn-primary" onclick="goView('v3')">Siguiente: 2. Purchase Orders →</button>
       </div>
     </section>
 
-    <!-- ==================== PASO 3: PURCHASE ORDERS (/purchase-orders) ==================== -->
+    <!-- ==================== PASO 2: PURCHASE ORDERS (/purchase-orders) ==================== -->
     <section class="view-panel" id="v3">
       <div class="guide-box">
         <div class="guide-head">
-          <h3 class="guide-title"><span class="dot dot-live"></span> Paso 3 — Purchase Orders (<code>/purchase-orders</code> y Detalle › <code>Inventory</code>)</h3>
+          <h3 class="guide-title"><span class="dot dot-live"></span> Paso 2 — Purchase Orders (<code>/purchase-orders</code> y Detalle › <code>Inventory</code>)</h3>
           <span class="ez-inventory-pill is-low">Base real + Switch 1-clic + Alerta $0.00</span>
         </div>
         <div class="guide-grid">
@@ -2072,16 +2096,16 @@
       </div>
 
       <div class="footer-nav">
-        <button class="btn btn-light-outline" onclick="goView('v2')">← 2. Project › Needs</button>
-        <button class="btn btn-primary" onclick="goView('v4')">Siguiente: 4. Dispatch › Routes →</button>
+        <button class="btn btn-light-outline" onclick="goView('v2')">← 1. Project › Needs</button>
+        <button class="btn btn-primary" onclick="goView('v4')">Siguiente: 3. Dispatch › Routes →</button>
       </div>
     </section>
 
-    <!-- ==================== PASO 4: DISPATCH > ROUTES ==================== -->
+    <!-- ==================== PASO 3: DISPATCH > ROUTES ==================== -->
     <section class="view-panel" id="v4">
       <div class="guide-box">
         <div class="guide-head">
-          <h3 class="guide-title"><span class="dot dot-new"></span> Paso 4 — Dispatch › Routes y App del Chofer</h3>
+          <h3 class="guide-title"><span class="dot dot-new"></span> Paso 3 — Dispatch › Routes y App del Chofer</h3>
           <span class="ez-inventory-pill is-low">5 tipos de parada + Fotos/Notas en móvil</span>
         </div>
         <div class="guide-grid">
@@ -2202,16 +2226,16 @@
       </div>
 
       <div class="footer-nav">
-        <button class="btn btn-light-outline" onclick="goView('v3')">← 3. Purchase Orders</button>
-        <button class="btn btn-primary" onclick="goView('v5')">Siguiente: 5. Closing &amp; Merma →</button>
+        <button class="btn btn-light-outline" onclick="goView('v3')">← 2. Purchase Orders</button>
+        <button class="btn btn-primary" onclick="goView('v5')">Siguiente: 4. Closing &amp; Merma →</button>
       </div>
     </section>
 
-    <!-- ==================== PASO 5: CLOSING & MERMA ==================== -->
+    <!-- ==================== PASO 4: CLOSING & MERMA ==================== -->
     <section class="view-panel" id="v5">
       <div class="guide-box">
         <div class="guide-head">
-          <h3 class="guide-title"><span class="dot dot-new"></span> Paso 5 — Stock en Obra, Closing (Material Pick Up) y Varianza</h3>
+          <h3 class="guide-title"><span class="dot dot-new"></span> Paso 4 — Stock en Obra, Closing (Material Pick Up) y Varianza</h3>
           <span class="ez-inventory-pill is-low">Cero stock olvidado al cerrar</span>
         </div>
         <div class="guide-grid">
@@ -2322,8 +2346,8 @@
       </div>
 
       <div class="footer-nav">
-        <button class="btn btn-light-outline" onclick="goView('v4')">← 4. Dispatch › Routes</button>
-        <button class="btn btn-primary" onclick="goView('v1')">↻ Reiniciar recorrido</button>
+        <button class="btn btn-light-outline" onclick="goView('v4')">← 3. Dispatch › Routes</button>
+        <button class="btn btn-primary" onclick="goView('v1')">Siguiente: 5. Inventory →</button>
       </div>
     </section>
 
@@ -2403,7 +2427,7 @@
       <select id="poFulfillment" onchange="updatePoPreview()">
         <option value="WillCall">Will Call (Driver / crew picks up at vendor)</option>
         <option value="DirectToSite">Direct to Site (Vendor delivers to jobsite)</option>
-        <option value="WarehouseDelivery">Warehouse Delivery (Central WH / North WH)</option>
+        <option value="WarehouseDelivery">Warehouse Delivery (Central / North)</option>
       </select>
     </div>
     <div class="form-row" style="background:var(--ez-head-bg);border:1px solid var(--ez-line);padding:10px 12px;border-radius:9px">
@@ -2621,6 +2645,90 @@
     renderGlobalTable();
   }
 
+  const SURPLUS_PROJECTS = [
+    { project: '#2081 — Eastbrook Remodel', distanceMi: 14, mat: 'Poly Sheeting 6mil', qty: 6, unit: 'ROLL' },
+    { project: '#2081 — Eastbrook Remodel', distanceMi: 14, mat: 'JM Mineral Batt R30x24 (item #599)', qty: 5, unit: 'BAG' },
+    { project: '#2081 — Eastbrook Remodel', distanceMi: 14, mat: 'Owens Corning Can Sealant', qty: 4, unit: 'CAN' }
+  ];
+
+  const VENDOR_DISTANCES = { northstar: 18, summit: 16, hearth: 21 };
+
+  function computeSuggestedSource(r, hasStock, stock, poInfo) {
+    const whDist = parseInt(document.getElementById('projectWhDistance')?.value || '24', 10);
+    const isRemote = whDist > 45;
+    const storeDistFor = (vendorId) => isRemote ? 8 : (VENDOR_DISTANCES[vendorId] || 18);
+    const vendorMatch = typeof findVendorForMaterial === 'function' ? findVendorForMaterial(r.mat) : { vendor: { id: 'northstar', name: 'NorthStar Insulation Supply' } };
+    const vendorName = vendorMatch.vendor?.name || 'NorthStar Insulation Supply';
+    const storeMi = storeDistFor(vendorMatch.vendor?.id || 'northstar');
+    const whName = (r.wh && r.wh.toLowerCase().includes('north')) ? 'North WH' : 'Central WH';
+    const effectiveWhDist = whName === 'North WH' ? 74 : whDist;
+    const surplus = SURPLUS_PROJECTS.find(s => s.mat.toLowerCase() === r.mat.toLowerCase());
+
+    const effectiveAvailable = (hasStock ? stock : 0) + poInfo.total;
+    const coveredByWh = hasStock && stock >= r.qty;
+    const coveredWithPo = !coveredByWh && effectiveAvailable >= r.qty;
+    const shortage = Math.max(0, r.qty - effectiveAvailable);
+
+    if (coveredWithPo && poInfo.total > 0) {
+      return {
+        status: 'Covered by PO', statusCls: 'is-info',
+        source: `Open PO (${poInfo.refs.join(', ')})`,
+        sourceHint: `Ordered from ${vendorName} (${storeMi} mi)`,
+        cls: 'is-info', needsPo: false, shortage: 0
+      };
+    }
+
+    if (coveredByWh) {
+      if (effectiveWhDist > 45 && storeMi + 15 < effectiveWhDist) {
+        return {
+          status: 'WH far · Store closer', statusCls: 'is-low',
+          source: `Store / PO · ${vendorName} (${storeMi} mi)`,
+          sourceHint: `Store ${storeMi} mi vs ${whName} ${effectiveWhDist} mi (${stock} in WH)`,
+          cls: 'is-low', needsPo: true, shortage: r.qty
+        };
+      }
+      return {
+        status: 'Covered in warehouse', statusCls: '',
+        source: `${whName} (${effectiveWhDist} mi · Pick / Route)`,
+        sourceHint: `${stock} in WH · closer/cheaper than Store (${storeMi} mi)`,
+        cls: '', needsPo: false, shortage: 0
+      };
+    }
+
+    if (surplus && surplus.qty >= shortage) {
+      return {
+        status: `Surplus in #2081`, statusCls: 'is-info',
+        source: `Transfer In from ${surplus.project.split(' — ')[0]} (${surplus.distanceMi} mi)`,
+        sourceHint: `${surplus.qty} ${surplus.unit} surplus nearby · beats Store (${storeMi} mi)`,
+        cls: 'is-info', needsPo: false, shortage: 0
+      };
+    }
+
+    if (hasStock && stock > 0) {
+      if (surplus && (stock + surplus.qty) >= r.qty) {
+        return {
+          status: 'WH + Surplus cover', statusCls: 'is-info',
+          source: `${whName} (${stock}) + Transfer In ${surplus.project.split(' — ')[0]} (${r.qty - stock})`,
+          sourceHint: `WH ${effectiveWhDist} mi + Project #2081 ${surplus.distanceMi} mi · no PO needed`,
+          cls: 'is-info', needsPo: false, shortage: 0
+        };
+      }
+      return {
+        status: 'Partial stock', statusCls: 'is-low',
+        source: `${whName} (${stock}) + Store PO (${shortage} ${r.unit})`,
+        sourceHint: `Buy ${shortage} ${r.unit} at ${vendorName} (${storeMi} mi)`,
+        cls: 'is-low', needsPo: true, shortage
+      };
+    }
+
+    return {
+      status: 'Needs a PO', statusCls: 'is-low',
+      source: `Store / PO · ${vendorName} (${storeMi} mi)`,
+      sourceHint: `0 in WH (${effectiveWhDist} mi) · nearest store ${storeMi} mi`,
+      cls: 'is-low', needsPo: true, shortage: r.qty
+    };
+  }
+
   function syncNeedsFromEstimate() {
     const prevChecked = new Map(needsData.map(n => [n.name, n.checked]));
     needsData.length = 0;
@@ -2632,34 +2740,25 @@
       const stock = parseInt(r.wh, 10);
       const hasStock = !isNaN(stock);
       const poInfo = getOpenPoQtyForMaterial(r.mat);
-      const effectiveAvailable = (hasStock ? stock : 0) + poInfo.total;
-      const coveredByWh = hasStock && stock >= r.qty;
-      const coveredWithPo = !coveredByWh && effectiveAvailable >= r.qty;
-      const partial = !coveredByWh && !coveredWithPo && effectiveAvailable > 0;
-      const shortage = Math.max(0, r.qty - effectiveAvailable);
+      const rec = computeSuggestedSource(r, hasStock, stock, poInfo);
       needsData.push({
         sku: r.sku || '',
         name: r.mat,
         qty: r.qty,
         unit: r.unit,
         price: r.price,
-        shortage: shortage || r.qty,
+        shortage: rec.shortage || r.qty,
         origin: r.origin,
         req: `${r.qty} ${r.unit}`,
         cost: estMoney(r.qty * r.price),
         wh: hasStock ? r.wh : (r.wh || 'No warehouse stock'),
         openPo: poInfo.refs.length ? poInfo.refs.join(', ') : '0 open',
-        status: coveredByWh ? 'Covered in warehouse' : coveredWithPo ? 'Covered by PO' : partial ? 'Partial stock' : 'Needs a PO',
-        statusCls: coveredByWh ? '' : coveredWithPo ? 'is-info' : 'is-low',
-        source: coveredByWh
-          ? 'Central Warehouse (pick / route)'
-          : coveredWithPo
-            ? `Open PO (${poInfo.refs.join(', ')})`
-            : partial
-              ? `Warehouse + PO for ${shortage} ${r.unit}`
-              : 'Vendor / PO',
-        cls: coveredByWh ? '' : coveredWithPo ? 'is-info' : 'is-low',
-        checked: prevChecked.has(r.mat) ? prevChecked.get(r.mat) : (!coveredByWh && !coveredWithPo)
+        status: rec.status,
+        statusCls: rec.statusCls,
+        source: rec.source,
+        sourceHint: rec.sourceHint,
+        cls: rec.cls,
+        checked: prevChecked.has(r.mat) ? prevChecked.get(r.mat) : rec.needsPo
       });
     });
     const badge = document.getElementById('needsEstimateBadge');
@@ -2682,7 +2781,7 @@
         <td>${estEsc(n.wh)}</td>
         <td><small style="color:var(--ez-ink-2);font-weight:600">${estEsc(n.openPo)}</small></td>
         <td><span class="ez-inventory-pill ${n.statusCls}">${estEsc(n.status)}</span></td>
-        <td><span class="ez-inventory-pill ${n.cls}">${estEsc(n.source)}</span></td>
+        <td><span class="ez-inventory-pill ${n.cls}">${estEsc(n.source)}</span>${n.sourceHint ? `<br><small style="color:var(--ez-ink-3)">${estEsc(n.sourceHint)}</small>` : ''}</td>
         <td><button class="btn btn-light-outline btn-sm" onclick="createPOFromSingleNeed(${i})">+ PO</button></td>
       </tr>
     `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ez-ink-3)">No materials in Estimate yet.</td></tr>';
@@ -2978,10 +3077,164 @@
     applyEstTemplate();
   }
 
-  function recalcEstimate() {
+  function getAllMasterCatalogMaterials() {
+    const seen = new Set();
+    const list = [];
+    if (typeof PO_VENDORS !== 'undefined') {
+      PO_VENDORS.forEach(v => {
+        v.catalog.forEach(c => {
+          const key = c.name.toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
+          const whRow = inventoryData.find(i => i.type === 'warehouse' && i.name.toLowerCase() === key);
+          list.push({
+            sku: c.sku,
+            mat: c.name,
+            unit: c.unit,
+            price: c.price,
+            cov: 1,
+            wh: whRow ? `${whRow.stock} in ${whRow.loc.replace(/^Bodega\s+/i, '')}` : '0 in Central WH'
+          });
+        });
+      });
+    }
+    return list;
+  }
+
+  function renderEstMaterials() {
     const cat = document.getElementById('estCategory').value;
     const tpl = EST_TEMPLATES[cat];
+    const uoms = typeof PO_UOMS !== 'undefined' ? PO_UOMS : ['BAG', 'PCK', 'CAN', 'SET', 'ROLL', 'BOX', 'KIT', 'EA', 'LOT'];
+    document.getElementById('estTableBody').innerHTML = estMaterialRows.map((r, i) => {
+      const sub = (parseFloat(r.qty) || 0) * (parseFloat(r.price) || 0);
+      return `<tr>
+        <td><input class="ez-doc-line-name-input" style="font-size:12.5px;padding:5px 7px" value="${estEsc(r.quoteItem || 'Manual')}" aria-label="Estimate line reference" oninput="estMaterialRows[${i}].quoteItem=this.value;syncNeedsFromEstimate()"></td>
+        <td><input class="ez-doc-line-name-input" style="font-size:13px;padding:5px 7px" value="${estEsc(r.mat)}" aria-label="Mapped physical material" placeholder="Material name" oninput="estMaterialRows[${i}].mat=this.value;syncNeedsFromEstimate()"></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:4px">
+            <input type="number" min="0" step="any" class="ez-doc-cell-input" style="width:62px;height:32px;padding:4px 6px" value="${r.cov}" aria-label="Coverage" oninput="onEstMatCovInput(${i}, this.value)">
+            <small style="color:var(--ez-ink-3);white-space:nowrap">${estEsc(tpl.unit)}</small>
+          </div>
+        </td>
+        <td class="num">
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:4px">
+            <input type="number" min="0" step="1" class="ez-doc-cell-input" style="width:62px;height:32px;padding:4px 6px" value="${r.qty}" aria-label="Material quantity" oninput="onEstMatQtyInput(${i}, this.value)">
+            <select style="height:32px;padding:0 4px;border:1px solid var(--ez-line-subtle);border-radius:6px;background:var(--ez-white);font:inherit;font-size:12px" aria-label="Unit" onchange="estMaterialRows[${i}].unit=this.value;syncNeedsFromEstimate()">
+              ${uoms.map(u => `<option value="${u}" ${r.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+            </select>
+          </div>
+        </td>
+        <td class="num">
+          <input type="number" min="0" step="0.01" class="ez-doc-cell-input" style="width:76px;height:32px;padding:4px 6px" value="${r.price}" aria-label="Unit reference cost" oninput="onEstMatPriceInput(${i}, this.value)">
+          <div style="font-size:11.5px;color:var(--ez-ink-3);margin-top:2px" id="estMatSub_${i}">Sub: ${estMoney(sub)}</div>
+        </td>
+        <td><small style="color:var(--ez-ink-2)">${estEsc(r.wh || '0 in Central WH')}</small></td>
+        <td style="text-align:center"><button type="button" class="ez-doc-icon-btn" aria-label="Remove material" title="Remove material" onclick="removeEstMaterial(${i})">🗑</button></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--ez-ink-3);padding:16px">No materials yet. Add a line item in Step 3 or click <strong>+ Add material</strong> below.</td></tr>';
+    updateEstMatTotals();
+  }
+
+  function onEstMatCovInput(idx, val) {
+    const r = estMaterialRows[idx];
+    if (!r) return;
+    const cov = Math.max(0.01, parseFloat(val) || 1);
+    r.cov = cov;
     const area = Math.max(0, parseFloat(document.getElementById('estArea').value || '0'));
+    if (!r.perUnit && area > 0) {
+      r.qty = Math.max(1, Math.ceil(area / cov));
+      r.manualQty = false;
+      renderEstMaterials();
+      return;
+    }
+    updateEstMatTotals(idx);
+  }
+
+  function onEstMatQtyInput(idx, val) {
+    const r = estMaterialRows[idx];
+    if (!r) return;
+    r.qty = Math.max(0, parseFloat(val) || 0);
+    r.manualQty = true;
+    updateEstMatTotals(idx);
+  }
+
+  function onEstMatPriceInput(idx, val) {
+    const r = estMaterialRows[idx];
+    if (!r) return;
+    r.price = Math.max(0, parseFloat(val) || 0);
+    updateEstMatTotals(idx);
+  }
+
+  function updateEstMatTotals(changedIdx) {
+    if (typeof changedIdx === 'number' && estMaterialRows[changedIdx]) {
+      const r = estMaterialRows[changedIdx];
+      const subEl = document.getElementById('estMatSub_' + changedIdx);
+      if (subEl) subEl.textContent = `Sub: ${estMoney((parseFloat(r.qty) || 0) * (parseFloat(r.price) || 0))}`;
+    }
+    const total = estMaterialRows.reduce((s, r) => s + ((parseFloat(r.qty) || 0) * (parseFloat(r.price) || 0)), 0);
+    document.getElementById('estMatTotal').textContent = estMoney(total);
+    estMaterialTotal = total;
+    updateEstMargin();
+    syncNeedsFromEstimate();
+  }
+
+  function toggleEstMatPicker(show) {
+    const sel = document.getElementById('estMatPickerSelect');
+    if (show) {
+      const catalog = getAllMasterCatalogMaterials();
+      sel.innerHTML = '<option value="">Select a material from Master Catalog...</option>' +
+        catalog.map((c, i) => `<option value="${i}">[${estEsc(c.sku)}] ${estEsc(c.mat)} — ${estMoney(c.price)} / ${estEsc(c.unit)} (${estEsc(c.wh)})</option>`).join('');
+      sel.onchange = () => {
+        if (sel.value === '') return;
+        const c = catalog[+sel.value];
+        if (!c) return;
+        estMaterialRows.push({
+          quoteItem: 'Manual addition',
+          sku: c.sku,
+          mat: c.mat,
+          cov: 1,
+          unit: c.unit,
+          price: c.price,
+          wh: c.wh,
+          qty: 1,
+          manual: true,
+          manualQty: true
+        });
+        toggleEstMatPicker(false);
+        renderEstMaterials();
+        showToast(`Added ${c.mat} to Material estimate`);
+      };
+    }
+    document.getElementById('estMatPicker').hidden = !show;
+    document.getElementById('estMatAddBtn').hidden = show;
+  }
+
+  function addCustomEstMaterial() {
+    estMaterialRows.push({
+      quoteItem: 'Manual addition',
+      sku: 'CUSTOM',
+      mat: '',
+      cov: 1,
+      unit: 'EA',
+      price: 0,
+      wh: '0 in Central WH',
+      qty: 1,
+      manual: true,
+      manualQty: true
+    });
+    renderEstMaterials();
+    const inputs = document.querySelectorAll('#estTableBody input[aria-label="Mapped physical material"]');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }
+
+  function removeEstMaterial(idx) {
+    estMaterialRows.splice(idx, 1);
+    renderEstMaterials();
+  }
+
+  function recalcEstimate(resetManual) {
+    const area = Math.max(0, parseFloat(document.getElementById('estArea').value || '0'));
+    const preservedManual = resetManual ? [] : estMaterialRows.filter(r => r.manual);
 
     // Derive physical materials directly from the selected Estimate Line Items (estLines)
     const derived = [];
@@ -2996,7 +3249,7 @@
           if (byMat.has(m.mat)) {
             byMat.get(m.mat).qty += qty;
           } else {
-            const entry = { quoteItem: line.name, sku: m.sku, mat: m.mat, cov: m.cov, unit: m.unit, price: m.price, wh: m.wh, qty };
+            const entry = { quoteItem: line.name, sku: m.sku, mat: m.mat, cov: m.cov, unit: m.unit, price: m.price, wh: m.wh, qty, perUnit: !!m.perUnit };
             byMat.set(m.mat, entry);
             derived.push(entry);
           }
@@ -3011,30 +3264,15 @@
           unit: 'EA',
           price: Math.max(0, parseFloat(line.price) || 0),
           wh: '0 in Central WH',
-          qty: Math.max(1, Math.ceil(lineQty))
+          qty: Math.max(1, Math.ceil(lineQty)),
+          perUnit: true
         };
         derived.push(entry);
       }
     });
 
-    estMaterialRows = derived;
-    let total = 0;
-    document.getElementById('estTableBody').innerHTML = estMaterialRows.map(r => {
-      const sub = r.qty * r.price;
-      total += sub;
-      return `<tr>
-        <td><strong>${estEsc(r.quoteItem)}</strong></td>
-        <td>${estEsc(r.mat)}</td>
-        <td>${r.cov} ${tpl.unit} / ${estEsc(r.unit)}</td>
-        <td class="num"><strong>${r.qty} ${estEsc(r.unit)}</strong></td>
-        <td class="num">$${r.price.toFixed(2)} <small style="color:var(--ez-ink-3)">(Sub: $${sub.toFixed(2)})</small></td>
-        <td>${estEsc(r.wh)}</td>
-      </tr>`;
-    }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--ez-ink-3)">Add at least one Line item in Step 3 above to generate materials for Project Inventory.</td></tr>';
-    document.getElementById('estMatTotal').textContent = estMoney(total);
-    estMaterialTotal = total;
-    updateEstMargin();
-    syncNeedsFromEstimate();
+    estMaterialRows = [...derived, ...preservedManual];
+    renderEstMaterials();
   }
 
   /* ==================== PURCHASE ORDERS INTERACTIVE ENGINE (mirrors develop) ==================== */
@@ -3171,7 +3409,7 @@
       deliveryFee: 25,
       fulfillment: 'WarehouseDelivery',
       vendorNotes: 'Standard warehouse replenishment.',
-      internalNotes: 'Central WH minimum stock replenishment.',
+      internalNotes: 'Central minimum stock replenishment.',
       items: [
         { sku: 'SUP-TAP-09', name: 'Poly Sheeting 6mil', qty: 15, unit: 'ROLL', price: 68.00, desc: '', destination: 'Central Warehouse', received: 15 },
         { sku: 'SUP-BAG-03', name: 'Contractor bags 3 mil (box of 20)', qty: 6, unit: 'BOX', price: 28.00, desc: '', destination: 'Central Warehouse', received: 6 }
