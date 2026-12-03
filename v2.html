@@ -2260,86 +2260,78 @@
         </div>
       </div>
 
+      <!-- Closing & P&L KPI Summary Strip (Project #3430) -->
+      <div class="ez-po-detail-summary" id="closingKpiStrip" style="margin-top:0">
+        <div>
+          <dt>Estimated Material Budget</dt>
+          <dd id="clKpiEst">$0.00</dd>
+          <div style="font-size:12px;color:var(--ez-ink-3);margin-top:3px" id="clKpiEstSub">From EST-INS-003011</div>
+        </div>
+        <div>
+          <dt>Actual Material Spent</dt>
+          <dd id="clKpiSpent">$0.00</dd>
+          <div style="font-size:12px;color:var(--ez-ink-3);margin-top:3px" id="clKpiUsedSub">0 used · 0 leftover</div>
+        </div>
+        <div>
+          <dt>Material Variance (Gain / Loss)</dt>
+          <dd id="clKpiVar">$0.00</dd>
+          <div style="margin-top:4px" id="clKpiVarBadge"></div>
+        </div>
+        <div>
+          <dt>Project Gross Profit (Revenue − Mat.)</dt>
+          <dd id="clKpiProfit">$0.00</dd>
+          <div style="font-size:12px;color:var(--ez-ink-3);margin-top:3px" id="clKpiProfitSub">0% margin</div>
+        </div>
+      </div>
+
       <div class="grid-eq">
         <div class="ez-card">
           <div class="ez-card-head">
-            <h2 class="ez-card-title"><span class="dot dot-new"></span> Closing › Material Pick Up (#2098)</h2>
-            <button class="btn btn-light-outline btn-sm" onclick="consumeAllStock()"><span class="dot dot-live"></span> Consume All</button>
+            <h2 class="ez-card-title"><span class="dot dot-new"></span> Closing › Material Pick Up (#3430)</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-light-outline btn-sm" onclick="consumeAllStock()"><span class="dot dot-live"></span> Consume All</button>
+              <button class="btn btn-light-outline btn-sm" onclick="resetClosingFromEstimate()">↺ Reset</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>ITEM</th>
-                  <th>RECEIVED</th>
-                  <th>CONSUMED</th>
-                  <th>REMAINING</th>
+                  <th style="text-align:right">SENT</th>
+                  <th style="text-align:right">USED</th>
+                  <th style="text-align:right">LEFTOVER</th>
+                  <th style="text-align:right">SPENT</th>
                   <th>ACTIONS</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Blown Fiberglass</strong></td>
-                  <td>8 Bags</td>
-                  <td id="cons1">6 Bags</td>
-                  <td id="left1"><span class="ez-inventory-pill is-low">2 Bags</span></td>
-                  <td><button class="btn btn-light-outline btn-sm" onclick="schedulePickup()">⚡ Transfer Out Extra / Pickup</button></td>
-                </tr>
-                <tr>
-                  <td><strong>R-30 Kraft Batts</strong></td>
-                  <td>20 Bags</td>
-                  <td>20 Bags</td>
-                  <td><span class="ez-inventory-pill">0 Bags</span></td>
-                  <td><span style="font-size:12px;color:var(--ez-ink-3)">Conciliado</span></td>
-                </tr>
-              </tbody>
+              <tbody id="closingTableBody"></tbody>
             </table>
           </div>
           <div class="ez-alert a-danger" id="closingBlockAlert" style="margin-top:12px;margin-bottom:0">
             <span>⛔</span>
-            <div><strong>Cierre bloqueado:</strong> Quedan 2 Bags en obra. Registrá consumo o transferí el sobrante a Bodega / otro proyecto.</div>
+            <div><strong>Cierre bloqueado:</strong> Queda material sobrante en obra.</div>
           </div>
         </div>
 
         <div class="ez-card">
           <div class="ez-card-head">
-            <h2 class="ez-card-title"><span class="dot dot-new"></span> Material Variance Report</h2>
-            <span class="ez-inventory-pill is-info">Project #2098</span>
+            <h2 class="ez-card-title"><span class="dot dot-new"></span> Material Variance &amp; Gain / Loss</h2>
+            <span class="ez-inventory-pill is-info">Project #3430</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>ITEM</th>
-                  <th>EST.</th>
-                  <th>SENT</th>
-                  <th>CONSUMED</th>
-                  <th>VARIANCE</th>
+                  <th style="text-align:right">EST. COST</th>
+                  <th style="text-align:right">USED / LEFTOVER</th>
+                  <th style="text-align:right">SPENT</th>
+                  <th style="text-align:right">GAIN / LOSS</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Blown Fiberglass</strong></td>
-                  <td>8 Bags</td>
-                  <td>8 Bags</td>
-                  <td id="varCons1">6 Bags</td>
-                  <td id="varBadge1"><span class="ez-inventory-pill is-low">-2 (Pickup pendiente)</span></td>
-                </tr>
-                <tr>
-                  <td><strong>R-30 Kraft Batts</strong></td>
-                  <td>18 Bags</td>
-                  <td>20 Bags</td>
-                  <td>20 Bags</td>
-                  <td><span class="ez-inventory-pill is-danger">+2 Bags (+11% merma)</span></td>
-                </tr>
-                <tr>
-                  <td><strong>Poly Sheeting 6mil</strong></td>
-                  <td>4 Rolls</td>
-                  <td>4 Rolls</td>
-                  <td>4 Rolls</td>
-                  <td><span class="ez-inventory-pill">0 (Exacto)</span></td>
-                </tr>
-              </tbody>
+              <tbody id="varianceTableBody"></tbody>
+              <tfoot id="varianceTableFoot"></tfoot>
             </table>
           </div>
         </div>
@@ -2770,6 +2762,7 @@
     }
     renderNeeds();
     syncProjectInventoryFromEstimate();
+    if (typeof syncClosingFromEstimate === 'function') syncClosingFromEstimate();
   }
 
   function renderNeeds() {
@@ -3014,6 +3007,7 @@
     document.getElementById('estTotal').textContent = estMoney(sub);
     estSubtotalValue = sub;
     updateEstMargin();
+    if (typeof renderClosing === 'function' && closingRows.length) renderClosing();
   }
   let estSubtotalValue = 6485, estMaterialTotal = 0;
   function updateEstMargin() {
@@ -4560,22 +4554,199 @@
     showToast('Entrega en obra confirmada');
   }
 
-  function schedulePickup() {
-    document.getElementById('left1').innerHTML = '<span class="ez-inventory-pill is-info">2 Bags (Pickup #RT-109)</span>';
-    document.getElementById('closingBlockAlert').className = 'ez-alert a-ok';
-    document.getElementById('closingBlockAlert').innerHTML = '<span>✓</span><div><strong>Listo para cerrar:</strong> Retorno/Transfer Out agendado (#RT-109).</div>';
-    document.getElementById('varBadge1').innerHTML = '<span class="ez-inventory-pill is-info">2 devueltas</span>';
-    showToast('Transfer Out / Pickup agendado');
+  /* ==================== CLOSING & MERMA / GAIN-LOSS ENGINE (#v5) ==================== */
+  let closingRows = [];
+
+  function syncClosingFromEstimate(forceReset) {
+    const prevByMat = new Map(closingRows.map(r => [r.mat.toLowerCase(), r]));
+    const source = [...estMaterialRows, ...manualNeedsData];
+    closingRows = source.map((r, idx) => {
+      const prev = !forceReset ? prevByMat.get(r.mat.toLowerCase()) : null;
+      const estQty = Math.max(0, parseFloat(r.qty) || 0);
+      if (prev) {
+        return {
+          ...prev,
+          estQty,
+          unit: r.unit,
+          price: r.price
+        };
+      }
+      // Realistic default demo state:
+      // Row 0: +1 extra bag sent & used (small merma/loss)
+      // Row 1: 2 units leftover on site (needs Return / Pickup)
+      // Other rows: exact match
+      let sent = estQty;
+      let used = estQty;
+      if (idx === 0 && estQty >= 2) { sent = estQty + 1; used = estQty + 1; }
+      else if (idx === 1 && estQty >= 3) { sent = estQty; used = Math.max(0, estQty - 2); }
+      return {
+        mat: r.mat,
+        unit: r.unit,
+        price: parseFloat(r.price) || 0,
+        estQty,
+        sent,
+        used,
+        returned: 0
+      };
+    });
+    renderClosing();
+  }
+
+  function resetClosingFromEstimate() {
+    syncClosingFromEstimate(true);
+    showToast('Closing & variance reset from Estimate');
+  }
+
+  function updateClosingField(idx, field, val) {
+    const row = closingRows[idx];
+    if (!row) return;
+    row[field] = Math.max(0, parseFloat(val) || 0);
+    if (field === 'used' && row.used > row.sent) {
+      row.sent = row.used;
+      row.returned = 0;
+    }
+    const maxRet = Math.max(0, row.sent - row.used);
+    if (row.returned > maxRet) row.returned = maxRet;
+    renderClosing();
+  }
+
+  function schedulePickup(idx) {
+    const row = closingRows[idx];
+    if (!row) return;
+    const leftover = Math.max(0, row.sent - row.used - row.returned);
+    if (leftover <= 0) return;
+    row.returned += leftover;
+    renderClosing();
+    showToast(`Transfer Out / Pickup scheduled for ${leftover} ${row.unit} of ${row.mat} (cost recovered)`);
   }
 
   function consumeAllStock() {
-    document.getElementById('cons1').textContent = '8 Bags';
-    document.getElementById('left1').innerHTML = '<span class="ez-inventory-pill">0 Bags</span>';
-    document.getElementById('closingBlockAlert').className = 'ez-alert a-ok';
-    document.getElementById('closingBlockAlert').innerHTML = '<span>✓</span><div><strong>Conciliado:</strong> Todo el stock consumido. Habilitado para cierre.</div>';
-    document.getElementById('varCons1').textContent = '8 Bags';
-    document.getElementById('varBadge1').innerHTML = '<span class="ez-inventory-pill">0 (Exacto)</span>';
-    showToast('Consumo total registrado');
+    closingRows.forEach(r => {
+      r.used = Math.max(r.used, r.sent - r.returned);
+    });
+    renderClosing();
+    showToast('All remaining site stock marked as consumed');
+  }
+
+  function renderClosing() {
+    const cBody = document.getElementById('closingTableBody');
+    const vBody = document.getElementById('varianceTableBody');
+    const vFoot = document.getElementById('varianceTableFoot');
+    if (!cBody || !vBody) return;
+
+    let totalEstCost = 0;
+    let totalSpent = 0;
+    let totalUsedUnits = 0;
+    let totalLeftoverOnSite = 0;
+    let totalReturnedUnits = 0;
+
+    cBody.innerHTML = closingRows.map((r, i) => {
+      const leftover = Math.max(0, r.sent - r.used - r.returned);
+      const netQty = Math.max(0, r.sent - r.returned);
+      const spent = netQty * r.price;
+      totalEstCost += r.estQty * r.price;
+      totalSpent += spent;
+      totalUsedUnits += r.used;
+      totalLeftoverOnSite += leftover;
+      totalReturnedUnits += r.returned;
+
+      return `<tr>
+        <td><strong>${estEsc(r.mat)}</strong><br><small style="color:var(--ez-ink-3)">${estMoney(r.price)} / ${estEsc(r.unit)}</small></td>
+        <td style="text-align:right">
+          <input type="number" min="0" step="1" class="ez-doc-cell-input" style="width:64px;height:30px;padding:3px 6px" value="${r.sent}" aria-label="Sent quantity" oninput="updateClosingField(${i}, 'sent', this.value)">
+        </td>
+        <td style="text-align:right">
+          <input type="number" min="0" step="1" class="ez-doc-cell-input" style="width:64px;height:30px;padding:3px 6px" value="${r.used}" aria-label="Used quantity" oninput="updateClosingField(${i}, 'used', this.value)">
+        </td>
+        <td style="text-align:right">
+          ${leftover > 0
+            ? `<span class="ez-inventory-pill is-low">${leftover} ${estEsc(r.unit)}</span>`
+            : r.returned > 0
+              ? `<span class="ez-inventory-pill is-info">0 (${r.returned} returned)</span>`
+              : `<span class="ez-inventory-pill">0 ${estEsc(r.unit)}</span>`}
+        </td>
+        <td style="text-align:right;font-variant-numeric:tabular-nums"><strong>${estMoney(spent)}</strong></td>
+        <td>
+          ${leftover > 0
+            ? `<button class="btn btn-light-outline btn-sm" onclick="schedulePickup(${i})">⚡ Return / Pickup</button>`
+            : `<span style="font-size:12px;color:var(--ez-ink-3)">Conciliado</span>`}
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--ez-ink-3)">No materials in Estimate yet.</td></tr>';
+
+    vBody.innerHTML = closingRows.map(r => {
+      const estCost = r.estQty * r.price;
+      const leftover = Math.max(0, r.sent - r.used - r.returned);
+      const netQty = Math.max(0, r.sent - r.returned);
+      const spent = netQty * r.price;
+      const diff = estCost - spent; // > 0 = Gain (under budget), < 0 = Loss (over budget / merma)
+      const pct = estCost > 0 ? Math.round((Math.abs(diff) / estCost) * 100) : 0;
+      const badge = diff > 0.005
+        ? `<span class="ez-status-pill is-paid">+${estMoney(diff)} Gain (-${pct}%)</span>`
+        : diff < -0.005
+          ? `<span class="ez-status-pill is-overdue">-${estMoney(Math.abs(diff))} Loss (+${pct}% merma)</span>`
+          : `<span class="ez-status-pill is-neutral">$0.00 On budget</span>`;
+
+      return `<tr>
+        <td><strong>${estEsc(r.mat)}</strong><br><small style="color:var(--ez-ink-3)">Est: ${r.estQty} ${estEsc(r.unit)}</small></td>
+        <td style="text-align:right;font-variant-numeric:tabular-nums">${estMoney(estCost)}</td>
+        <td style="text-align:right;font-variant-numeric:tabular-nums">
+          <strong>${r.used}</strong> used
+          ${leftover > 0 ? `<br><small style="color:var(--ez-warning-ink)">${leftover} leftover</small>` : ''}
+          ${r.returned > 0 ? `<br><small style="color:var(--ez-info-ink)">${r.returned} returned</small>` : ''}
+        </td>
+        <td style="text-align:right;font-variant-numeric:tabular-nums"><strong>${estMoney(spent)}</strong></td>
+        <td style="text-align:right">${badge}</td>
+      </tr>`;
+    }).join('');
+
+    const netMatDiff = totalEstCost - totalSpent;
+    const netDiffBadge = netMatDiff > 0.005
+      ? `<span class="ez-status-pill is-paid">+${estMoney(netMatDiff)} Gain</span>`
+      : netMatDiff < -0.005
+        ? `<span class="ez-status-pill is-overdue">-${estMoney(Math.abs(netMatDiff))} Loss</span>`
+        : `<span class="ez-status-pill is-neutral">$0.00 On budget</span>`;
+
+    if (vFoot) {
+      vFoot.innerHTML = `<tr style="background:var(--ez-head-bg);font-weight:700">
+        <td>Total</td>
+        <td style="text-align:right;font-variant-numeric:tabular-nums">${estMoney(totalEstCost)}</td>
+        <td style="text-align:right;font-variant-numeric:tabular-nums">${totalUsedUnits} used · ${totalLeftoverOnSite} left</td>
+        <td style="text-align:right;font-variant-numeric:tabular-nums">${estMoney(totalSpent)}</td>
+        <td style="text-align:right">${netDiffBadge}</td>
+      </tr>`;
+    }
+
+    // Update KPI Strip
+    const revenue = typeof estSubtotalValue === 'number' ? estSubtotalValue : 0;
+    const grossProfit = revenue - totalSpent;
+    const marginPct = revenue > 0 ? ((grossProfit / revenue) * 100).toFixed(1) : '0.0';
+    document.getElementById('clKpiEst').textContent = estMoney(totalEstCost);
+    document.getElementById('clKpiEstSub').textContent = `${closingRows.length} material(s) · EST-INS-003011`;
+    document.getElementById('clKpiSpent').textContent = estMoney(totalSpent);
+    document.getElementById('clKpiUsedSub').textContent = `${totalUsedUnits} used · ${totalLeftoverOnSite} on site · ${totalReturnedUnits} returned`;
+    document.getElementById('clKpiVar').textContent = netMatDiff >= 0 ? `+${estMoney(netMatDiff)}` : `-${estMoney(Math.abs(netMatDiff))}`;
+    document.getElementById('clKpiVar').style.color = netMatDiff > 0.005 ? 'var(--ez-green)' : netMatDiff < -0.005 ? 'var(--ez-danger)' : 'var(--ez-ink)';
+    document.getElementById('clKpiVarBadge').innerHTML = netMatDiff > 0.005
+      ? '<span class="ez-status-pill is-paid">Ganancia (Under budget)</span>'
+      : netMatDiff < -0.005
+        ? '<span class="ez-status-pill is-overdue">Pérdida / Merma (Over budget)</span>'
+        : '<span class="ez-status-pill is-neutral">En presupuesto</span>';
+    document.getElementById('clKpiProfit').textContent = grossProfit >= 0 ? `+${estMoney(grossProfit)}` : `-${estMoney(Math.abs(grossProfit))}`;
+    document.getElementById('clKpiProfit').style.color = grossProfit >= 0 ? 'var(--ez-green)' : 'var(--ez-danger)';
+    document.getElementById('clKpiProfitSub').textContent = `Estimate ${estMoney(revenue)} − Spent ${estMoney(totalSpent)} (${marginPct}% margin)`;
+
+    // Update Closing block alert
+    const alertEl = document.getElementById('closingBlockAlert');
+    if (alertEl) {
+      if (totalLeftoverOnSite > 0) {
+        alertEl.className = 'ez-alert a-danger';
+        alertEl.innerHTML = `<span>⛔</span><div><strong>Cierre bloqueado:</strong> Quedan <strong>${totalLeftoverOnSite}</strong> unidad(es) sobrantes en obra. Registrá consumo o agendá <strong>Return / Pickup</strong> para recuperar el costo.</div>`;
+      } else {
+        alertEl.className = 'ez-alert a-ok';
+        alertEl.innerHTML = `<span>✓</span><div><strong>Listo para cerrar:</strong> Todo el material está conciliado (${totalUsedUnits} usado, ${totalReturnedUnits} devuelto).</div>`;
+      }
+    }
   }
 
   function openModal(id) { document.getElementById(id).classList.add('open'); }
