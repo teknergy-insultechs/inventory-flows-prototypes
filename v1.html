@@ -623,6 +623,42 @@
     .ah-metrics, .guide-grid { grid-template-columns: 1fr; }
     .grid-2, .grid-eq { grid-template-columns: 1fr; }
   }
+
+  /* ==================== VISUAL FLOWCHART (#vflow) ==================== */
+  .flow-board { background: var(--ez-white); border: 1px solid var(--ez-line); border-radius: 16px; padding: 24px; }
+  .flow-stack { display: flex; flex-direction: column; align-items: center; gap: 0; max-width: 960px; margin: 0 auto; }
+  .flow-node {
+    width: 100%; max-width: 720px; background: var(--ez-white); border: 2px solid var(--ez-line);
+    border-radius: 14px; padding: 16px 20px; cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s;
+    text-align: left; font: inherit; color: inherit; display: flex; align-items: flex-start; gap: 14px;
+  }
+  .flow-node:hover { border-color: var(--ez-green); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(26,92,61,.08); }
+  .flow-node.is-primary { border-color: var(--ez-green); background: #f8fcf9; }
+  .flow-node.is-decision { border-style: dashed; border-color: var(--ez-mustard); background: #fffbf2; }
+  .flow-node-num {
+    flex: 0 0 34px; height: 34px; border-radius: 10px; background: var(--ez-green); color: #fff;
+    font-family: "Inter Tight", Inter, sans-serif; font-weight: 700; font-size: 15px; display: grid; place-items: center;
+  }
+  .flow-node.is-decision .flow-node-num { background: var(--ez-mustard); color: #111; }
+  .flow-node-body { flex: 1; min-width: 0; }
+  .flow-node-title { font-family: "Inter Tight", Inter, sans-serif; font-size: 16px; font-weight: 700; color: var(--ez-ink); margin: 0 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .flow-node-desc { margin: 0; font-size: 13px; color: var(--ez-ink-2); line-height: 1.45; }
+  .flow-node-link { font-size: 12px; font-weight: 600; color: var(--ez-green); white-space: nowrap; }
+  .flow-arrow { display: flex; flex-direction: column; align-items: center; padding: 4px 0; color: var(--ez-green); font-size: 11.5px; font-weight: 600; }
+  .flow-arrow-line { width: 2px; height: 16px; background: var(--ez-green); opacity: .55; }
+  .flow-arrow-head { font-size: 12px; line-height: 1; margin-top: -2px; }
+  .flow-branches { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 4px 0; max-width: 720px; }
+  .flow-branch {
+    background: var(--ez-head-bg); border: 1.5px solid var(--ez-line); border-radius: 12px; padding: 14px;
+    cursor: pointer; transition: border-color .15s, background .15s; text-align: left; font: inherit; color: inherit;
+  }
+  .flow-branch:hover { border-color: var(--ez-green); background: #edf3ef; }
+  .flow-branch.is-green { border-color: #a7d7bc; background: #f2faf5; }
+  .flow-branch.is-amber { border-color: #f3d28f; background: #fffbf2; }
+  .flow-branch-tag { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 5px; }
+  .flow-branch h4 { margin: 0 0 4px; font-family: "Inter Tight", Inter, sans-serif; font-size: 14.5px; color: var(--ez-ink); }
+  .flow-branch p { margin: 0; font-size: 12.5px; color: var(--ez-ink-2); line-height: 1.4; }
+  @media (max-width: 720px) { .flow-branches { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -639,6 +675,10 @@
 
   <div class="side-label">Flujo Punta a Punta</div>
   <nav class="side-nav">
+    <button class="side-item" data-view="vflow">
+      <span>🔀 Diagrama de Flujo</span>
+      <span class="side-step">Mapa</span>
+    </button>
     <button class="side-item active" data-view="v1">
       <span><span class="dot dot-live" title="Ya existe en código"></span> 1. Inventario Global</span>
       <span class="side-step">/inventory</span>
@@ -679,6 +719,7 @@
         <span class="legend-dot"><span class="dot dot-new"></span> Nuevo / Cambio</span>
       </div>
       <div class="flow-pills">
+        <button class="flow-pill" data-view="vflow">🔀 Flujo</button>
         <button class="flow-pill active" data-view="v1">1. Global</button>
         <button class="flow-pill" data-view="v2">2. Needs</button>
         <button class="flow-pill" data-view="v3">3. POs</button>
@@ -689,6 +730,89 @@
   </header>
 
   <main class="ez-content">
+
+    <!-- ==================== DIAGRAMA DE FLUJO (MAPA INTERACTIVO) ==================== -->
+    <section class="view-panel" id="vflow">
+      <div class="analytics-header" style="margin-bottom:16px">
+        <div class="ah-top">
+          <div>
+            <div class="ah-eyebrow">EZ365 · Arquitectura del Proceso</div>
+            <h1 class="ah-title">Diagrama de Flujo — Inventory Flows v1</h1>
+            <p class="ah-desc">Hacé clic en cualquier bloque del diagrama para saltar directo a esa pantalla del prototipo.</p>
+          </div>
+          <div>
+            <button type="button" class="btn btn-mustard" onclick="goView('v1')">Empezar en Paso 1: Global →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-board">
+        <div class="flow-stack">
+          <button type="button" class="flow-node is-primary" onclick="goView('v1')">
+            <span class="flow-node-num">1</span>
+            <div class="flow-node-body">
+              <div class="flow-node-title"><span>Inventario Global (/inventory)</span><span class="flow-node-link">Ir a Paso 1 →</span></div>
+              <p class="flow-node-desc">Centraliza existencias en <strong>Bodegas (Warehouse)</strong> y <strong>Obras (Projects)</strong> con alerta de stock bajo, ajustes manuales y carga masiva.</p>
+            </div>
+          </button>
+
+          <div class="flow-arrow"><div class="flow-arrow-line"></div><span>Necesidad en un proyecto</span><div class="flow-arrow-head">▼</div></div>
+
+          <button type="button" class="flow-node is-decision" onclick="goView('v2')">
+            <span class="flow-node-num">2</span>
+            <div class="flow-node-body">
+              <div class="flow-node-title"><span>Necesidades del Proyecto (Needs — Decisión de Origen)</span><span class="flow-node-link">Ir a Paso 2 →</span></div>
+              <p class="flow-node-desc">Calcula bolsas desde pies cuadrados, muestra cobertura y compara distancia entre obra, bodega y tienda para decidir en lote:</p>
+            </div>
+          </button>
+
+          <div class="flow-arrow"><div class="flow-arrow-line"></div><span>¿Bodega o Tienda / PO?</span><div class="flow-arrow-head">▼</div></div>
+
+          <div class="flow-branches">
+            <button type="button" class="flow-branch is-green" onclick="goView('v4')">
+              <span class="flow-branch-tag" style="color:var(--ez-green)">Opción A · Stock en Bodega</span>
+              <h4>🏭 Asignar a Ruta</h4>
+              <p>Hay stock disponible en bodega cercana → se envía a obra vía <strong>Dispatch › Rutas</strong> sin abrir PO.</p>
+            </button>
+            <button type="button" class="flow-branch is-amber" onclick="goView('v3')">
+              <span class="flow-branch-tag" style="color:#854d0e">Opción B · Sin stock / Obra lejana</span>
+              <h4>🛒 Crear PO desde Selección</h4>
+              <p>Falta stock o la obra está lejos de bodega → se genera <strong>Orden de Compra (PO)</strong> en lote.</p>
+            </button>
+          </div>
+
+          <div class="flow-arrow"><div class="flow-arrow-line"></div><span>Compra y recepción</span><div class="flow-arrow-head">▼</div></div>
+
+          <button type="button" class="flow-node" onclick="goView('v3')">
+            <span class="flow-node-num">3</span>
+            <div class="flow-node-body">
+              <div class="flow-node-title"><span>Órdenes de Compra (PO — Aprobar y Recibir)</span><span class="flow-node-link">Ir a Paso 3 →</span></div>
+              <p class="flow-node-desc">Aprobación con alerta <strong>$0.00</strong>, tipo de cumplimiento (Will Call / Direct to Site / Warehouse), recepción parcial o en <strong>1-clic</strong>.</p>
+            </div>
+          </button>
+
+          <div class="flow-arrow"><div class="flow-arrow-line"></div><span>Traslado a obra</span><div class="flow-arrow-head">▼</div></div>
+
+          <button type="button" class="flow-node" onclick="goView('v4')">
+            <span class="flow-node-num">4</span>
+            <div class="flow-node-body">
+              <div class="flow-node-title"><span>Rutas y App del Chofer (Dispatch)</span><span class="flow-node-link">Ir a Paso 4 →</span></div>
+              <p class="flow-node-desc">El chofer confirma retiro (<em>In Transit</em>) y entrega en obra (<em>Delivered</em>) sin bodegas ficticias de camión.</p>
+            </div>
+          </button>
+
+          <div class="flow-arrow"><div class="flow-arrow-line"></div><span>Fin de obra</span><div class="flow-arrow-head">▼</div></div>
+
+          <button type="button" class="flow-node is-primary" onclick="goView('v5')">
+            <span class="flow-node-num">5</span>
+            <div class="flow-node-body">
+              <div class="flow-node-title"><span>Cierre de Proyecto y Merma (Closing)</span><span class="flow-node-link">Ir a Paso 5 →</span></div>
+              <p class="flow-node-desc">Registra consumo en obra, bloquea cierre si queda sobrante hasta agendar <em>Pickup / Transfer Out</em> y reporta varianza vs estimado.</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== PASO 1: INVENTARIO GLOBAL ==================== -->
     <section class="view-panel active" id="v1">
@@ -883,7 +1007,7 @@
                 <th>Requerido</th>
                 <th>Cobertura</th>
                 <th>Costo Ref.</th>
-                <th>Stock Central WH</th>
+                <th>Stock Central</th>
                 <th>Origen sugerido</th>
               </tr>
             </thead>
@@ -1343,6 +1467,7 @@
   let adjustingIndex = null;
 
   const breadcrumbs = {
+    vflow: '<span>Materiales</span> › <strong>Diagrama de Flujo</strong>',
     v1: '<span>Materiales</span> › <strong>Inventario Global</strong>',
     v2: '<span>Proyectos</span> › <span>#5765 Westview Residence</span> › <strong>Inventario (Necesidades)</strong>',
     v3: '<span>Materiales</span> › <strong>Órdenes de Compra (PO)</strong>',
