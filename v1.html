@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EZ365 — Prototipo de Flujos de Inventario</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --ez-green: #1a5c3d;
+    --ez-green-hover: #134430;
+    --ez-sidebar: #0e3424;
+    --ez-green-soft: #edf3ef;
+    --ez-mustard: #faa402;
+    --ez-mustard-soft: #fffbf2;
+    --ez-ink: #111111;
+    --ez-ink-2: #4b5563;
+    --ez-ink-3: #6b7280;
+    --ez-muted: #9ca3af;
+    --ez-line: #e6eaf2;
+    --ez-line-2: #d9dee8;
+    --ez-line-subtle: #f0f2f7;
+    --ez-app-bg: #f5f7fb;
+    --ez-head-bg: #fafbfe;
+    --ez-white: #ffffff;
+
+    --ez-success: #1a5c3d;
+    --ez-success-bg: #dcebe3;
+    --ez-warning: #7a4e00;
+    --ez-warning-bg: #fff1d6;
+    --ez-danger: #c62828;
+    --ez-danger-bg: #fde3e3;
+    --ez-info: #0d4f8b;
+    --ez-info-bg: #dce8f4;
+    --ez-neutral: #4b5563;
+    --ez-neutral-bg: #eef0f4;
+
+    --ez-status-paid-bg: #d1fae5; --ez-status-paid-ink: #065f46; --ez-status-paid-line: #6ee7b7;
+    --ez-status-partial-bg: #e0f2fe; --ez-status-partial-ink: #0369a1; --ez-status-partial-line: #7dd3fc;
+    --ez-status-pending-bg: #fef9c3; --ez-status-pending-ink: #854d0e; --ez-status-pending-line: #fde047;
+    --ez-status-overdue-bg: #fee2e2; --ez-status-overdue-ink: #991b1b; --ez-status-overdue-line: #fca5a5;
+    --ez-status-neutral-bg: #f1f5f9; --ez-status-neutral-ink: #475569; --ez-status-neutral-line: #cbd5e1;
+
+    --ez-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --ez-font-title: 'Inter Tight', 'Inter', system-ui, sans-serif;
+    --ez-radius-sm: 6px;
+    --ez-radius-md: 9px;
+    --ez-radius-lg: 12px;
+    --ez-radius-xl: 16px;
+    --ez-radius-pill: 999px;
+    --ez-shadow-sm: 0 1px 2px rgba(17,17,17,0.04);
+    --ez-shadow-btn: 0 4px 12px rgba(26,92,61,0.28);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--ez-font-body);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ez-ink);
+    background: var(--ez-app-bg);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ==================== SIDEBAR EZ365 (Menu Blanco Real) ==================== */
+  .ez-sidebar {
+    width: 248px;
+    background: var(--ez-white);
+    color: var(--ez-ink-2);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 18px 12px;
+    border-right: 1px solid var(--ez-line);
+  }
+  .ez-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px 16px;
+    border-bottom: 1px solid var(--ez-line);
+    margin-bottom: 14px;
+  }
+  .ez-logo-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--ez-green);
+    display: grid;
+    place-items: center;
+    font-family: var(--ez-font-title);
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+  }
+  .ez-brand-text strong {
+    display: block;
+    color: var(--ez-ink);
+    font-family: var(--ez-font-title);
+    font-size: 15px;
+    letter-spacing: -.01em;
+  }
+  .ez-brand-text span { font-size: 11px; color: var(--ez-ink-3); }
+  .side-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ez-ink-3);
+    padding: 6px 10px;
+  }
+  .side-nav { display: flex; flex-direction: column; gap: 3px; }
+  .side-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: var(--ez-radius-md);
+    padding: 9px 12px;
+    color: var(--ez-ink-2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .12s ease, color .12s ease;
+  }
+  .side-item:hover { background: var(--ez-green-soft); color: var(--ez-green); }
+  .side-item.active {
+    background: var(--ez-green);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .side-step {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: var(--ez-radius-pill);
+    background: var(--ez-neutral-bg);
+    color: var(--ez-ink-2);
+    white-space: nowrap;
+  }
+  .side-item.active .side-step {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+  }
+  .side-footer {
+    margin-top: auto;
+    padding: 12px 10px 4px;
+    border-top: 1px solid var(--ez-line);
+    font-size: 11.5px;
+    color: var(--ez-ink-3);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .legend-dot { display: inline-flex; align-items: center; gap: 6px; }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+  .dot-live { background: #16a34a; box-shadow: 0 0 0 2px rgba(22,163,74,0.18); }
+  .dot-new { background: var(--ez-mustard); box-shadow: 0 0 0 2px rgba(250,164,2,0.28); }
+  .side-item.active .dot-live { background: #86efac; }
+  .side-item.active .dot-new { background: #fde047; }
+
+  /* ==================== MAIN SHELL ==================== */
+  .ez-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .ez-topbar {
+    background: var(--ez-white);
+    border-bottom: 1px solid var(--ez-line);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    flex-wrap: wrap;
+  }
+  .breadcrumb {
+    font-size: 12.5px;
+    color: var(--ez-ink-3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .breadcrumb strong { color: var(--ez-ink); font-weight: 600; }
+  .flow-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .flow-pill {
+    border: 1px solid var(--ez-line-2);
+    background: var(--ez-white);
+    color: var(--ez-ink-2);
+    border-radius: var(--ez-radius-pill);
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .flow-pill.active {
+    background: var(--ez-green-soft);
+    border-color: var(--ez-green);
+    color: var(--ez-green);
+  }
+
+  .ez-content {
+    padding: 20px 24px 48px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; animation: fadeIn .15s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ==================== BLOQUE DE EXPLICACIÓN DEL FLUJO ==================== */
+  .guide-box {
+    background: var(--ez-white);
+    border: 1px solid var(--ez-line);
+    border-left: 4px solid var(--ez-green);
+    border-radius: var(--ez-radius-lg);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--ez-shadow-sm);
+  }
+  .guide-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .guide-title {
+    font-family: var(--ez-font-title);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ez-green);
+    margin: 0;
+  }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .guide-col {
+    background: var(--ez-head-bg);
+    border: 1px solid var(--ez-line-subtle);
+    border-radius: var(--ez-radius-md);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--ez-ink-2);
+  }
+  .guide-col strong {
+    display: block;
+    color: var(--ez-ink);
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .guide-col ul { margin: 0; padding-left: 16px; }
+  .guide-col li { margin-bottom: 3px; }
+
+  /* ==================== ANALYTICS HEADER (Banner Gradiente Real) ==================== */
+  .analytics-header {
+    background:
+      radial-gradient(circle at 88% -10%, rgba(250, 164, 2, 0.22), transparent 42%),
+      linear-gradient(120deg, var(--ez-sidebar), var(--ez-green));
+    border-radius: var(--ez-radius-xl);
+    padding: 24px 28px;
+    color: var(--ez-white);
+    box-shadow: 0 18px 40px rgba(14, 52, 36, 0.16);
+    margin-bottom: 16px;
+  }
+  .ah-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .ah-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--ez-green);
+    margin-bottom: 4px;
+  }
+  .analytics-header .ah-eyebrow { color: rgba(255,255,255,0.78); }
+  .ah-title {
+    margin: 0;
+    font-family: var(--ez-font-title);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ez-white);
+    line-height: 1.15;
+  }
+  .ah-desc { margin: 5px 0 0; font-size: 13.5px; color: rgba(255,255,255,0.84); }
+  .analytics-header .btn-outline {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.28);
+    color: #fff;
+  }
+  .analytics-header .btn-outline:hover { background: rgba(255,255,255,0.22); color: #fff; border-color: #fff; }
+  .analytics-header .btn-primary {
+    background: #fff;
+    color: var(--ez-sidebar);
+    box-shadow: none;
+  }
+  .analytics-header .btn-primary:hover { background: var(--ez-green-soft); }
+  .ah-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .ah-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: var(--ez-radius-md);
+    padding: 12px 14px;
+    text-align: left;
+    color: #fff;
+  }
+  .ah-card.action-card {
+    cursor: pointer;
+    transition: all .12s ease;
+    background: rgba(250, 164, 2, 0.18);
+    border-color: rgba(250, 164, 2, 0.55);
+  }
+  .ah-card.action-card.pressed {
+    background: rgba(250, 164, 2, 0.34);
+    border-color: var(--ez-mustard);
+    box-shadow: 0 0 0 2px rgba(250,164,2,0.3);
+  }
+  .ah-card-label { font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.8); }
+  .ah-card-val { font-family: var(--ez-font-title); font-size: 24px; font-weight: 700; color: #fff; margin: 2px 0; }
+  .ah-card-detail { font-size: 11.5px; color: rgba(255,255,255,0.75); }
+
+  /* ==================== EZ PANEL & CONTROLS ==================== */
+  .ez-panel {
+    background: var(--ez-white);
+    border: 1px solid var(--ez-line);
+    border-radius: var(--ez-radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--ez-shadow-sm);
+    margin-bottom: 16px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    margin: 0;
+    font-family: var(--ez-font-title);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ez-ink);
+  }
+
+  .project-tabs {
+    display: flex;
+    gap: 2px;
+    border-bottom: 1px solid var(--ez-line-2);
+    margin-bottom: 14px;
+    overflow-x: auto;
+  }
+  .ptab {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ez-ink-3);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    cursor: pointer;
+    background: none;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+  .ptab.active {
+    color: var(--ez-green);
+    font-weight: 600;
+    border-bottom-color: var(--ez-green);
+  }
+
+  .sub-tabs {
+    display: inline-flex;
+    background: var(--ez-neutral-bg);
+    padding: 3px;
+    border-radius: var(--ez-radius-md);
+    gap: 2px;
+  }
+  .sub-tab {
+    border: 0;
+    background: transparent;
+    padding: 6px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ez-ink-2);
+    cursor: pointer;
+  }
+  .sub-tab.active {
+    background: var(--ez-white);
+    color: var(--ez-green);
+    box-shadow: var(--ez-shadow-sm);
+  }
+
+  .btn {
+    border: 1px solid transparent;
+    border-radius: var(--ez-radius-md);
+    padding: 7px 14px;
+    font-family: var(--ez-font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .12s ease;
+  }
+  .btn-primary {
+    background: var(--ez-green);
+    color: var(--ez-white);
+    box-shadow: var(--ez-shadow-btn);
+  }
+  .btn-primary:hover { background: var(--ez-green-hover); }
+  .btn-outline {
+    background: var(--ez-white);
+    border-color: var(--ez-line-2);
+    color: var(--ez-ink);
+  }
+  .btn-outline:hover { background: var(--ez-green-soft); border-color: var(--ez-green); color: var(--ez-green); }
+  .btn-attention { background: var(--ez-mustard); color: #111; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  input[type="text"], input[type="number"], select {
+    border: 1px solid var(--ez-line-2);
+    border-radius: var(--ez-radius-md);
+    padding: 7px 11px;
+    font-family: var(--ez-font-body);
+    font-size: 13px;
+    color: var(--ez-ink);
+    background: var(--ez-white);
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--ez-green);
+    box-shadow: 0 0 0 3px rgba(26,92,61,0.12);
+  }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--ez-head-bg);
+    color: var(--ez-ink-3);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--ez-line);
+    text-align: left;
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--ez-line-subtle);
+    vertical-align: middle;
+  }
+  tbody tr:hover td { background: var(--ez-green-soft); }
+
+  .ez-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: var(--ez-radius-pill);
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .b-paid { background: var(--ez-status-paid-bg); color: var(--ez-status-paid-ink); border-color: var(--ez-status-paid-line); }
+  .b-partial { background: var(--ez-status-partial-bg); color: var(--ez-status-partial-ink); border-color: var(--ez-status-partial-line); }
+  .b-pending { background: var(--ez-status-pending-bg); color: var(--ez-status-pending-ink); border-color: var(--ez-status-pending-line); }
+  .b-overdue { background: var(--ez-status-overdue-bg); color: var(--ez-status-overdue-ink); border-color: var(--ez-status-overdue-line); }
+  .b-neutral { background: var(--ez-status-neutral-bg); color: var(--ez-status-neutral-ink); border-color: var(--ez-status-neutral-line); }
+  .b-green { background: var(--ez-success-bg); color: var(--ez-success); }
+  .b-mustard { background: var(--ez-warning-bg); color: var(--ez-warning); border-color: #f6d58e; }
+
+  .bulk-bar {
+    background: var(--ez-sidebar);
+    color: #fff;
+    border-radius: var(--ez-radius-md);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .cov-wrap { min-width: 115px; }
+  .cov-track { height: 7px; background: var(--ez-neutral-bg); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .cov-fill { height: 100%; background: var(--ez-green); border-radius: 999px; }
+  .cov-fill.low { background: var(--ez-mustard); }
+
+  .ez-alert {
+    border-radius: var(--ez-radius-md);
+    padding: 10px 14px;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    border: 1px solid transparent;
+  }
+  .a-warn { background: var(--ez-mustard-soft); border-color: #f6d58e; color: var(--ez-warning); }
+  .a-danger { background: var(--ez-danger-bg); border-color: var(--ez-status-overdue-line); color: var(--ez-danger); }
+  .a-ok { background: var(--ez-green-soft); border-color: var(--ez-status-paid-line); color: var(--ez-green); }
+
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+  .grid-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .phone-frame {
+    background: #111827;
+    border-radius: 26px;
+    padding: 12px;
+    max-width: 360px;
+    margin: 0 auto;
+    box-shadow: 0 12px 28px rgba(17,17,17,0.22);
+  }
+  .phone-screen { background: var(--ez-app-bg); border-radius: 18px; padding: 14px; }
+  .phone-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--ez-line);
+  }
+  .stop-card {
+    background: var(--ez-white);
+    border: 1px solid var(--ez-line);
+    border-radius: var(--ez-radius-md);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(17,17,17,0.48);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--ez-white);
+    border-radius: var(--ez-radius-xl);
+    max-width: 520px;
+    width: 100%;
+    padding: 20px 22px;
+    box-shadow: 0 20px 48px rgba(17,17,17,0.24);
+  }
+  .modal h3 { margin: 0 0 6px; font-family: var(--ez-font-title); font-size: 18px; color: var(--ez-ink); }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--ez-ink-2); margin-bottom: 4px; }
+  .form-row input, .form-row select { width: 100%; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--ez-sidebar);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: var(--ez-radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    display: none;
+    z-index: 120;
+  }
+  .toast.show { display: block; }
+
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 980px) {
+    .ez-sidebar { display: none; }
+    .ah-metrics, .guide-grid { grid-template-columns: 1fr; }
+    .grid-2, .grid-eq { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SIDEBAR EZ365 ==================== -->
+<aside class="ez-sidebar">
+  <div class="ez-brand">
+    <div class="ez-logo-mark">EZ</div>
+    <div class="ez-brand-text">
+      <strong>EZ365</strong>
+      <span>Flujos de Inventario</span>
+    </div>
+  </div>
+
+  <div class="side-label">Flujo Punta a Punta</div>
+  <nav class="side-nav">
+    <button class="side-item active" data-view="v1">
+      <span><span class="dot dot-live" title="Ya existe en código"></span> 1. Inventario Global</span>
+      <span class="side-step">/inventory</span>
+    </button>
+    <button class="side-item" data-view="v2">
+      <span><span class="dot dot-new" title="Nuevo / Unificación Blueprint"></span> 2. Necesidades (Needs)</span>
+      <span class="side-step">Proyecto</span>
+    </button>
+    <button class="side-item" data-view="v3">
+      <span><span class="dot dot-new" title="Nuevo / Unificación Blueprint"></span> 3. Órdenes de Compra</span>
+      <span class="side-step">PO</span>
+    </button>
+    <button class="side-item" data-view="v4">
+      <span><span class="dot dot-new" title="Nuevo / Unificación Blueprint"></span> 4. Rutas y Chofer</span>
+      <span class="side-step">Dispatch</span>
+    </button>
+    <button class="side-item" data-view="v5">
+      <span><span class="dot dot-new" title="Nuevo / Unificación Blueprint"></span> 5. Cierre y Merma</span>
+      <span class="side-step">Closing</span>
+    </button>
+  </nav>
+
+  <div class="side-footer">
+    <div class="legend-dot"><span class="dot dot-live"></span> Ya existe en el código</div>
+    <div class="legend-dot"><span class="dot dot-new"></span> Nuevo / Unificación Blueprint</div>
+  </div>
+</aside>
+
+<!-- ==================== ÁREA PRINCIPAL ==================== -->
+<div class="ez-main">
+  <header class="ez-topbar">
+    <div class="breadcrumb" id="breadcrumb">
+      <span>Materiales</span> › <strong>Inventario Global</strong>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--ez-ink-3);background:var(--ez-head-bg);padding:4px 10px;border-radius:999px;border:1px solid var(--ez-line)">
+        <span class="legend-dot"><span class="dot dot-live"></span> Ya existe</span>
+        <span class="legend-dot"><span class="dot dot-new"></span> Nuevo / Cambio</span>
+      </div>
+      <div class="flow-pills">
+        <button class="flow-pill active" data-view="v1">1. Global</button>
+        <button class="flow-pill" data-view="v2">2. Needs</button>
+        <button class="flow-pill" data-view="v3">3. POs</button>
+        <button class="flow-pill" data-view="v4">4. Rutas</button>
+        <button class="flow-pill" data-view="v5">5. Cierre</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ez-content">
+
+    <!-- ==================== PASO 1: INVENTARIO GLOBAL ==================== -->
+    <section class="view-panel active" id="v1">
+      <div class="guide-box">
+        <div class="guide-head">
+          <h3 class="guide-title">¿Cómo funciona el Paso 1 — Inventario Global?</h3>
+          <span class="ez-badge b-paid">Base ya implementada en la app</span>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col">
+            <strong>Qué hace esta pantalla</strong>
+            <ul>
+              <li>Centraliza todo el stock disponible separado en dos pestañas: <strong>Bodegas (Warehouse)</strong> y <strong>Obras (Projects)</strong>.</li>
+              <li>Permite filtrar rápido por texto, ubicación o tocar la tarjeta amarilla <strong>Stock bajo</strong> para ver qué falta reponer.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <strong>Acciones que resuelve</strong>
+            <ul>
+              <li><strong>Ajustar inventario</strong> directo en la fila (conteo físico o merma) sin salir de la tabla.</li>
+              <li><strong>Nuevo ítem</strong> para altas manuales y <strong>Carga masiva (.xlsx)</strong> con plantilla.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <strong>Qué cambia con el Blueprint</strong>
+            <ul>
+              <li>Hoy aparecían bodegas ficticias llamadas <em>"Transit Truck/Van"</em>; ahora el stock en camión pasa a tener estado real <strong>En tránsito</strong> desde Rutas (Paso 4).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="analytics-header">
+        <div class="ah-top">
+          <div>
+            <div class="ah-eyebrow">Materiales</div>
+            <h1 class="ah-title">Inventario</h1>
+            <p class="ah-desc">Consultá y ajustá la disponibilidad de stock entre bodegas y proyectos activos.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline" onclick="openModal('modalBulk')">↑ Carga masiva (.xlsx)</button>
+            <button class="btn btn-primary" onclick="openModal('modalNewItem')">+ Nuevo ítem</button>
+          </div>
+        </div>
+        <div class="ah-metrics">
+          <div class="ah-card">
+            <div class="ah-card-label">Registros visibles</div>
+            <div class="ah-card-val" id="kpiMatching">3</div>
+            <div class="ah-card-detail">Vista actual</div>
+          </div>
+          <div class="ah-card">
+            <div class="ah-card-label">Ubicaciones</div>
+            <div class="ah-card-val" id="kpiLocations">2</div>
+            <div class="ah-card-detail">Vista actual</div>
+          </div>
+          <div class="ah-card">
+            <div class="ah-card-label">Total de registros</div>
+            <div class="ah-card-val" id="kpiTotalRecords">5</div>
+            <div class="ah-card-detail">Todas las ubicaciones</div>
+          </div>
+          <button class="ah-card action-card" id="btnLowStockCard" onclick="toggleLowStock()">
+            <div class="ah-card-label">Stock bajo</div>
+            <div class="ah-card-val" id="kpiLowStock" style="color:#fde68a">1</div>
+            <div class="ah-card-detail" id="lowStockDetail">Clic para filtrar ítems bajo mínimo</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="ez-panel">
+        <div class="panel-head">
+          <div class="sub-tabs">
+            <button class="sub-tab active" onclick="switchGlobalTab('warehouse', this)">Bodegas (Warehouse)</button>
+            <button class="sub-tab" onclick="switchGlobalTab('projects', this)">Proyectos (Projects)</button>
+          </div>
+          <span class="ez-badge b-mustard">Tip: Probá el botón "Ajustar" en cualquier fila</span>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="globalSearch" placeholder="Buscar por ítem, SKU o ubicación..." oninput="renderGlobalTable()" style="min-width:250px">
+          <select id="globalLocFilter" onchange="renderGlobalTable()">
+            <option value="">Todas las ubicaciones</option>
+            <option value="Central Warehouse">Central Warehouse</option>
+            <option value="North Warehouse">North Warehouse</option>
+            <option value="Proyecto #5765 — Westview Residence">Proyecto #5765 — Westview Residence</option>
+          </select>
+          <button class="btn btn-outline" onclick="resetGlobalFilters()">Limpiar filtros</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Producto</th>
+                <th>Ubicación</th>
+                <th>Disponible</th>
+                <th>Mínimo</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="globalTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <span></span>
+        <button class="btn btn-primary" onclick="goView('v2')">Siguiente: Paso 2 — Necesidades del Proyecto →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 2: PROJECT > NEEDS ==================== -->
+    <section class="view-panel" id="v2">
+      <div class="guide-box">
+        <div class="guide-head">
+          <h3 class="guide-title">¿Cómo funciona el Paso 2 — Proyecto › Inventario › Necesidades (Needs)?</h3>
+          <span class="ez-badge b-mustard">Consolidación + Procura en Lote</span>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col">
+            <strong>1. Consolidado en Proyecto Padre</strong>
+            <ul>
+              <li>Si una obra dura 2+ días o tiene subproyectos en calendario, todo apunta a una sola bolsa de stock del <strong>Proyecto Padre</strong>.</li>
+              <li>Las líneas nuevas etiquetan si vienen de <em>Alcance Base</em> o de un <em>Change Order</em>.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <strong>2. Conversión SF → Bolsas + Costeo</strong>
+            <ul>
+              <li>Ventas/Operaciones cargan pies cuadrados (ej. <code>700 SF</code>) y el sistema calcula bolsas automáticamente (<code>CEIL(700 / 87.5) = 8 Bags</code>).</li>
+              <li>Muestra el <strong>Costo Estimado</strong> en vivo para cuidar el margen antes de comprar.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <strong>3. Decisión en Lote (Bodega vs. PO)</strong>
+            <ul>
+              <li>La columna <strong>Origen sugerido</strong> calcula distancia entre obra, bodega con stock y tienda cercana.</li>
+              <li>Marcás varios ítems y en 1 clic creás la <strong>PO</strong> o los mandás a <strong>Ruta de Chofer</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="ez-panel">
+        <div class="panel-head" style="margin-bottom:10px">
+          <div>
+            <div class="ah-eyebrow"><span class="dot dot-new"></span> Proyecto Padre #5765 · Vista Consolidada</div>
+            <h2 class="panel-title" style="font-size:20px">Westview Residence — 310 Pinecrest Rd (a 68 mi de Central Warehouse)</h2>
+          </div>
+          <span class="ez-badge b-mustard"><span class="dot dot-new"></span> Orden unificado de pestañas</span>
+        </div>
+
+        <div class="project-tabs">
+          <button class="ptab">Resumen</button>
+          <button class="ptab">Notas</button>
+          <button class="ptab active"><span class="dot dot-live"></span> Inventario</button>
+          <button class="ptab" onclick="goView('v3')"><span class="dot dot-new"></span> Compras (POs)</button>
+          <button class="ptab">Orden de Trabajo</button>
+          <button class="ptab">Cuadrilla</button>
+          <button class="ptab" onclick="goView('v5')"><span class="dot dot-new"></span> Cierre</button>
+          <button class="ptab" onclick="goView('v4')"><span class="dot dot-new"></span> Rutas</button>
+        </div>
+
+        <div class="panel-head">
+          <div class="sub-tabs">
+            <button class="sub-tab active"><span class="dot dot-live"></span> Necesidades (Needs)</button>
+            <button class="sub-tab" onclick="goView('v5')"><span class="dot dot-live"></span> Stock en Obra</button>
+            <button class="sub-tab"><span class="dot dot-live"></span> Recibido</button>
+            <button class="sub-tab"><span class="dot dot-live"></span> Transferido</button>
+          </div>
+          <button class="btn btn-outline" onclick="openModal('modalCalcSF')"><span class="dot dot-new"></span> + Agregar necesidad (Calculadora SF → Bolsas)</button>
+        </div>
+
+        <div class="bulk-bar">
+          <div>
+            <strong id="selectedCount">2 ítem(s) seleccionado(s)</strong>
+            <span style="font-size:12px;opacity:.85;margin-left:8px">Elegí cómo abastecerlos sin salir de esta tabla</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-attention btn-sm" onclick="createPOFromSelected()">Crear PO con seleccionados</button>
+            <button class="btn btn-outline btn-sm" onclick="assignRouteFromSelected()">Asignar a Ruta / Bodega</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" checked onchange="toggleAllNeeds(this.checked)"></th>
+                <th>Material / Origen</th>
+                <th>Requerido</th>
+                <th>Cobertura</th>
+                <th>Costo Ref.</th>
+                <th>Stock Central WH</th>
+                <th>Origen sugerido</th>
+              </tr>
+            </thead>
+            <tbody id="needsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--ez-line);margin-top:8px;flex-wrap:wrap;gap:12px">
+          <span style="font-size:12px;color:var(--ez-ink-3)">
+            <strong>Regla de POs abiertas:</strong> Solo muestra POs de este proyecto o POs libres de bodega (nunca de otras obras).
+          </span>
+          <div style="font-size:13.5px">
+            Costo Estimado Materiales: <strong style="color:var(--ez-green);font-size:16px">$1,392.00</strong>
+            <span style="color:var(--ez-ink-3);margin-left:10px">Costo Real Acumulado: <strong>$1,120.00</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-outline" onclick="goView('v1')">← Paso 1: Inventario Global</button>
+        <button class="btn btn-primary" onclick="goView('v3')">Siguiente: Paso 3 — Órdenes de Compra →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 3: PURCHASE ORDERS ==================== -->
+    <section class="view-panel" id="v3">
+      <div class="guide-box">
+        <div class="guide-head">
+          <h3 class="guide-title">¿Cómo funciona el Paso 3 — Órdenes de Compra (PO)?</h3>
+          <span class="ez-badge b-mustard">Unifica 1-clic + Recepción Parcial + Will Call</span>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col">
+            <strong>Buscador y Alerta de $0.00</strong>
+            <ul>
+              <li>Buscás el proyecto directo por <strong>dirección, cliente o #</strong> (oculta proyectos cerrados por defecto).</li>
+              <li>Si una línea viene en <code>$0.00</code>, avisa antes de aprobar para no falsear el costo real del trabajo.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <strong>Aprobar en 1 clic vs. En Camino</strong>
+            <ul>
+              <li>Si el proveedor ya entregó en obra/bodega, dejás activo <strong>"Marcar como recibido ahora"</strong> y entra al stock directo.</li>
+              <li>Si es compra futura o <strong>Will Call</strong>, queda <em>Ordenada (On order)</em> para recibir por partes o retirar en ruta.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <strong>Visibilidad en Proyecto</strong>
+            <ul>
+              <li>Corrige el bug actual: toda PO asignada por cabecera o por línea aparece en <strong>Proyecto › Compras</strong> tanto en el Padre como en sus Subproyectos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-eq">
+        <div class="ez-panel">
+          <div class="panel-head">
+            <div>
+              <div class="ah-eyebrow">Materiales › Órdenes de Compra</div>
+              <h2 class="panel-title">Aprobar PO #PO-2026-0418 — Summit Materials Co. / IDI</h2>
+            </div>
+            <span class="ez-badge b-pending" id="poStatusBadge">Pendiente de aprobación</span>
+          </div>
+
+          <div class="ez-alert a-warn" id="poZeroAlert">
+            <span>⚠️</span>
+            <div><strong>Advertencia de precio $0.00:</strong> 1 línea (R-30 Kraft Batts) tiene precio en $0.00. Confirmá o editá el precio antes de aprobar.</div>
+          </div>
+
+          <div class="form-row">
+            <label><span class="dot dot-new"></span> Proyecto (Búsqueda directa por dirección, cliente o # — solo activos)</label>
+            <input type="text" value="#5765 — Westview Residence (310 Pinecrest Rd)" readonly>
+          </div>
+
+          <div class="form-row">
+            <label><span class="dot dot-new"></span> Tipo de cumplimiento</label>
+            <select id="poFulfillment" onchange="updatePoPreview()">
+              <option value="WillCall">Will Call (Chofer o cuadrilla retira en tienda)</option>
+              <option value="DirectToSite">Envío directo a obra (Direct to Site)</option>
+              <option value="WarehouseDelivery">Entrega en Bodega (Central warehouse)</option>
+            </select>
+          </div>
+
+          <div class="form-row" style="background:var(--ez-head-bg);border:1px solid var(--ez-line);padding:10px 12px;border-radius:var(--ez-radius-md)">
+            <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:var(--ez-ink)">
+              <input type="checkbox" id="poReceiveNow" onchange="updatePoPreview()">
+              <span><span class="dot dot-new"></span> <strong>Marcar como recibido ahora</strong> (impacta inventario en 1 clic)</span>
+            </label>
+            <small style="color:var(--ez-ink-3);display:block;margin-top:4px" id="poModeHint">
+              Desmarcado: la PO pasa a estado <strong>Ordenada (On order)</strong> para recepción parcial o retiro Will Call en ruta.
+            </small>
+          </div>
+
+          <button class="btn btn-primary" onclick="approvePO()">Aprobar Orden de Compra</button>
+        </div>
+
+        <div class="ez-panel">
+          <div class="panel-head">
+            <h2 class="panel-title"><span class="dot dot-live"></span> Recepción Parcial por Línea</h2>
+            <span class="ez-badge b-partial" id="poAllocBadge">Ordenada (On order)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ítem</th>
+                  <th>Pedido</th>
+                  <th>Recibido</th>
+                  <th>Pendiente</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>R-30 Kraft Batts</strong><br><small style="color:var(--ez-ink-3)">$42.00 / bolsa</small></td>
+                  <td>20</td>
+                  <td id="recLine1">0</td>
+                  <td id="remLine1">20</td>
+                  <td><button class="btn btn-outline btn-sm" onclick="receivePartial(1, 12)">Recibir 12</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Poly Sheeting 6mil</strong><br><small style="color:var(--ez-ink-3)">$68.00 / rollo</small></td>
+                  <td>4</td>
+                  <td id="recLine2">0</td>
+                  <td id="remLine2">4</td>
+                  <td><button class="btn btn-outline btn-sm" onclick="receivePartial(2, 4)">Recibir 4</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:12px;color:var(--ez-ink-3);margin:12px 0 0">
+            Si llega incompleto, lo pendiente queda registrado como backorder para una segunda entrega sin perder trazabilidad.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-outline" onclick="goView('v2')">← Paso 2: Necesidades</button>
+        <button class="btn btn-primary" onclick="goView('v4')">Siguiente: Paso 4 — Rutas y Chofer →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 4: DISPATCH > ROUTES ==================== -->
+    <section class="view-panel" id="v4">
+      <div class="guide-box">
+        <div class="guide-head">
+          <h3 class="guide-title">¿Cómo funciona el Paso 4 — Dispatch › Rutas y App del Chofer?</h3>
+          <span class="ez-badge b-mustard">Elimina el Word manual en proyecto #4505</span>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col">
+            <strong>Paradas reales en Dispatch</strong>
+            <ul>
+              <li>Hoy María arma un Word y lo pega en Notas del proyecto ficticio <code>#4505</code>.</li>
+              <li>Ahora cada ruta soporta paradas tipadas: <strong>Bodega</strong> (cargar), <strong>Will Call</strong> (retirar PO en tienda) y <strong>Obra</strong> (entregar).</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <strong>Estado "En Tránsito" real</strong>
+            <ul>
+              <li>Al cargar en bodega o retirar un Will Call, la mercadería sale de bodega pero queda <strong>En tránsito</strong> sobre la ruta (sin desfasar el stock el fin de semana).</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <strong>Checklist simple en Móvil</strong>
+            <ul>
+              <li>El chofer no ve pantallas complejas: solo sus paradas del día con un botón grande para confirmar retiro o entrega en obra.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="ez-panel">
+          <div class="panel-head">
+            <div>
+              <div class="ah-eyebrow">Dispatch › Rutas</div>
+              <h2 class="panel-title"><span class="dot dot-new"></span> Ruta #RT-108 — Chofer: Driver A. (Hoy)</h2>
+            </div>
+            <span class="ez-badge b-partial" id="routeStateBadge">En Tránsito</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Parada</th>
+                  <th>Tipo</th>
+                  <th>Destino</th>
+                  <th>Materiales</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1</strong></td>
+                  <td><span class="ez-badge b-neutral">Bodega</span></td>
+                  <td>Central Warehouse</td>
+                  <td>8 Bolsas Blown Fiberglass</td>
+                  <td><span class="ez-badge b-paid">Cargado › En tránsito</span></td>
+                </tr>
+                <tr>
+                  <td><strong>2</strong></td>
+                  <td><span class="ez-badge b-pending">Will Call</span></td>
+                  <td>NorthStar Insulation Supply (Oakland)</td>
+                  <td>PO #0418: 20 Bolsas R-30 Kraft</td>
+                  <td><span class="ez-badge b-partial" id="stStop2">Pendiente de retiro</span></td>
+                </tr>
+                <tr>
+                  <td><strong>3</strong></td>
+                  <td><span class="ez-badge b-green">Obra</span></td>
+                  <td>#5765 — Westview Residence</td>
+                  <td>Entrega de materiales en sitio</td>
+                  <td><span class="ez-badge b-neutral" id="stStop3">En camino</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-head">
+              <strong style="font-size:13px;color:var(--ez-ink)">📱 App Chofer · Mis Rutas</strong>
+              <span class="ez-badge b-partial">RT-108</span>
+            </div>
+            <div class="stop-card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong>1. Central Warehouse</strong>
+                <span class="ez-badge b-paid">Cargado</span>
+              </div>
+              <div style="font-size:12px;color:var(--ez-ink-3);margin-top:3px">8 Bolsas Blown Fiberglass</div>
+            </div>
+            <div class="stop-card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong>2. Will Call · IDI Oakland</strong>
+                <span class="ez-badge b-pending" id="mobStop2Badge">Por retirar</span>
+              </div>
+              <div style="font-size:12px;color:var(--ez-ink-3);margin:3px 0 8px">PO #0418 · 20 Bolsas R-30 Kraft</div>
+              <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="confirmDriverPickup()">✓ Confirmar retiro Will Call</button>
+            </div>
+            <div class="stop-card" style="margin-bottom:0">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong>3. Obra #5765 · Westview</strong>
+                <span class="ez-badge b-neutral" id="mobStop3Badge">Pendiente</span>
+              </div>
+              <div style="font-size:12px;color:var(--ez-ink-3);margin:3px 0 8px">Descargar materiales en obra</div>
+              <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center" onclick="confirmDriverDelivery()">✓ Confirmar entrega en obra</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-outline" onclick="goView('v3')">← Paso 3: Órdenes de Compra</button>
+        <button class="btn btn-primary" onclick="goView('v5')">Siguiente: Paso 5 — Cierre y Merma →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 5: CIERRE Y MERMA ==================== -->
+    <section class="view-panel" id="v5">
+      <div class="guide-box">
+        <div class="guide-head">
+          <h3 class="guide-title">¿Cómo funciona el Paso 5 — Ejecución en Obra, Closing (Go Backs) y Merma?</h3>
+          <span class="ez-badge b-mustard">Cero stock perdido al terminar la obra</span>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-col">
+            <strong>Consumo diario del equipo</strong>
+            <ul>
+              <li>Al terminar el día o la obra, la cuadrilla marca lo consumido (por línea o con <strong>Consumir todo</strong>).</li>
+              <li>Lo que sobra queda visible como saldo pendiente en obra.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <strong>Bloqueo en Closing › Material Pick Up</strong>
+            <ul>
+              <li>Si queda material sin conciliar, el sistema bloquea el cierre y ofrece <strong>Agendar Pickup en 1 clic</strong> para que el chofer lo devuelva a bodega.</li>
+            </ul>
+          </div>
+          <div class="guide-col">
+            <strong>Reporte de Varianza / Merma</strong>
+            <ul>
+              <li>Cruza automáticamente <strong>Estimado vs. Enviado vs. Consumido/Devuelto</strong>, visibilizando sobrecostos o desperdicios por proyecto.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-eq">
+        <div class="ez-panel">
+          <div class="panel-head">
+            <div>
+              <div class="ah-eyebrow">Proyecto #5765 › Closing › Material Pick Up</div>
+              <h2 class="panel-title"><span class="dot dot-new"></span> Conciliación de Stock en Obra</h2>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="consumeAllStock()">Consumir todo</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ítem en obra</th>
+                  <th>Recibido</th>
+                  <th>Consumido</th>
+                  <th>Sobrante</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Blown Fiberglass</strong></td>
+                  <td>8 Bolsas</td>
+                  <td id="cons1">6 Bolsas</td>
+                  <td id="left1"><span class="ez-badge b-pending">2 Bolsas</span></td>
+                  <td><button class="btn btn-outline btn-sm" onclick="schedulePickup()">Agendar Pickup</button></td>
+                </tr>
+                <tr>
+                  <td><strong>R-30 Kraft Batts</strong></td>
+                  <td>20 Bolsas</td>
+                  <td>20 Bolsas</td>
+                  <td><span class="ez-badge b-paid">0 Bolsas</span></td>
+                  <td><span style="font-size:12px;color:var(--ez-ink-3)">Conciliado</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="ez-alert a-danger" id="closingBlockAlert" style="margin-top:12px;margin-bottom:0">
+            <span>⛔</span>
+            <div><strong>Cierre bloqueado:</strong> Quedan 2 Bolsas de Blown Fiberglass en obra. Registrá consumo o agendá el retorno a bodega en 1 clic.</div>
+          </div>
+        </div>
+
+        <div class="ez-panel">
+          <div class="panel-head">
+            <div>
+              <div class="ah-eyebrow">Reportes › Varianza de Materiales</div>
+              <h2 class="panel-title"><span class="dot dot-new"></span> Estimado vs. Enviado vs. Consumido</h2>
+            </div>
+            <span class="ez-badge b-partial">Proyecto #5765</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ítem</th>
+                  <th>Est.</th>
+                  <th>Enviado</th>
+                  <th>Consumido</th>
+                  <th>Varianza</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Blown Fiberglass</strong></td>
+                  <td>8 Bolsas</td>
+                  <td>8 Bolsas</td>
+                  <td id="varCons1">6 Bolsas</td>
+                  <td id="varBadge1"><span class="ez-badge b-pending">-2 (Pickup pendiente)</span></td>
+                </tr>
+                <tr>
+                  <td><strong>R-30 Kraft Batts</strong></td>
+                  <td>18 Bolsas</td>
+                  <td>20 Bolsas</td>
+                  <td>20 Bolsas</td>
+                  <td><span class="ez-badge b-overdue">+2 Bolsas (+11% merma)</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Poly Sheeting 6mil</strong></td>
+                  <td>4 Rollos</td>
+                  <td>4 Rollos</td>
+                  <td>4 Rollos</td>
+                  <td><span class="ez-badge b-paid">0 (Exacto)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-outline" onclick="goView('v4')">← Paso 4: Rutas y Chofer</button>
+        <button class="btn btn-primary" onclick="goView('v1')">↻ Reiniciar recorrido</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ==================== MODALES ==================== -->
+<div class="modal-backdrop" id="modalAdjust">
+  <div class="modal">
+    <h3>Ajuste de Inventario</h3>
+    <p style="margin:0 0 12px;color:var(--ez-ink-3);font-size:13px" id="adjItemLabel"></p>
+    <div class="form-row">
+      <label>Diferencia de cantidad (+ suma, - resta)</label>
+      <input type="number" id="adjDelta" value="5">
+    </div>
+    <div class="form-row">
+      <label>Motivo</label>
+      <select>
+        <option>Conteo físico</option>
+        <option>Daño o merma</option>
+        <option>Ajuste manual</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalAdjust')">Cancelar</button>
+      <button class="btn btn-primary" onclick="applyAdjustment()">Confirmar ajuste</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalCalcSF">
+  <div class="modal">
+    <h3>Agregar Necesidad (Conversión SF → Bolsas)</h3>
+    <div class="form-row">
+      <label>Material</label>
+      <input type="text" value="Blown Fiberglass (Rendimiento: 87.5 SF / Bolsa)" readonly>
+    </div>
+    <div class="form-row">
+      <label>Área estimada (SF)</label>
+      <input type="number" id="calcSFInput" value="700" oninput="recalcSF()">
+    </div>
+    <div class="ez-alert a-ok" id="calcSFResult">
+      Cálculo automático: <strong>CEIL(700 / 87.5) = 8 Bolsas</strong> · Costo ref.: <strong>$280.00</strong>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalCalcSF')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modalCalcSF');showToast('Necesidad agregada al Proyecto #5765')">Guardar necesidad</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalNewItem">
+  <div class="modal">
+    <h3>Nuevo Ítem (<code>/inventory/create</code>)</h3>
+    <p style="color:var(--ez-ink-3);font-size:13px">Formulario actual de alta múltiple con referencia, fecha y bodega receptora.</p>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('modalNewItem')">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBulk">
+  <div class="modal">
+    <h3>Carga Masiva (<code>/inventory/upload-inventory</code>)</h3>
+    <p style="color:var(--ez-ink-3);font-size:13px">Descarga la plantilla <code>inventory-upload-template.xlsx</code> e importa stock por ubicación.</p>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('modalBulk')">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let globalTab = 'warehouse';
+  let lowStockOnly = false;
+  let adjustingIndex = null;
+
+  const breadcrumbs = {
+    v1: '<span>Materiales</span> › <strong>Inventario Global</strong>',
+    v2: '<span>Proyectos</span> › <span>#5765 Westview Residence</span> › <strong>Inventario (Necesidades)</strong>',
+    v3: '<span>Materiales</span> › <strong>Órdenes de Compra (PO)</strong>',
+    v4: '<span>Dispatch</span> › <strong>Rutas (#RT-108)</strong>',
+    v5: '<span>Proyectos</span> › <span>#5765 Westview Residence</span> › <strong>Cierre y Merma</strong>'
+  };
+
+  const inventoryData = [
+    { sku: 'INS-BF-01', name: 'Blown Fiberglass', loc: 'Central Warehouse', type: 'warehouse', stock: 42, min: 15 },
+    { sku: 'INS-R30-02', name: 'R-30 Kraft Batts', loc: 'Central Warehouse', type: 'warehouse', stock: 8, min: 12 },
+    { sku: 'SUP-TAP-09', name: 'Poly Sheeting 6mil', loc: 'North Warehouse', type: 'warehouse', stock: 24, min: 10 },
+    { sku: 'INS-BF-01', name: 'Blown Fiberglass', loc: 'Proyecto #5765 — Westview Residence', type: 'projects', stock: 8, min: 0 },
+    { sku: 'INS-R30-02', name: 'R-30 Kraft Batts', loc: 'Proyecto #5765 — Westview Residence', type: 'projects', stock: 20, min: 0 }
+  ];
+
+  const needsData = [
+    { name: 'Blown Fiberglass', origin: 'Alcance Base', req: '8 Bolsas (700 SF)', cov: 100, cost: '$280.00', wh: '42 en Bodega Central', source: 'Central Warehouse (12 mi / Ruta)', cls: 'b-paid', checked: true },
+    { name: 'R-30 Kraft Batts', origin: 'Alcance Base', req: '20 Bolsas', cov: 40, cost: '$840.00', wh: '8 en Bodega Central (Bajo)', source: 'Tienda / PO (Obra a 68 mi)', cls: 'b-mustard', checked: true },
+    { name: 'Poly Sheeting 6mil', origin: 'Change Order #1', req: '4 Rollos', cov: 100, cost: '$272.00', wh: '24 en Bodega Norte', source: 'PO Directa o Ruta', cls: 'b-partial', checked: false }
+  ];
+
+  document.querySelectorAll('[data-view]').forEach(el => {
+    el.addEventListener('click', () => goView(el.dataset.view));
+  });
+
+  function goView(viewId) {
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === viewId));
+    document.getElementById('breadcrumb').innerHTML = breadcrumbs[viewId];
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function switchGlobalTab(tab, el) {
+    globalTab = tab;
+    el.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    renderGlobalTable();
+  }
+
+  function toggleLowStock() {
+    lowStockOnly = !lowStockOnly;
+    document.getElementById('btnLowStockCard').classList.toggle('pressed', lowStockOnly);
+    document.getElementById('lowStockDetail').textContent = lowStockOnly
+      ? 'Filtro activo · Clic para ver todo el stock'
+      : 'Clic para filtrar ítems bajo mínimo';
+    renderGlobalTable();
+  }
+
+  function resetGlobalFilters() {
+    document.getElementById('globalSearch').value = '';
+    document.getElementById('globalLocFilter').value = '';
+    lowStockOnly = false;
+    document.getElementById('btnLowStockCard').classList.remove('pressed');
+    renderGlobalTable();
+  }
+
+  function renderGlobalTable() {
+    const q = document.getElementById('globalSearch').value.toLowerCase();
+    const loc = document.getElementById('globalLocFilter').value;
+    const tabData = inventoryData.filter(i => i.type === globalTab);
+    const matching = tabData
+      .map(item => ({ ...item, idx: inventoryData.indexOf(item) }))
+      .filter(i => !loc || i.loc === loc)
+      .filter(i => !q || i.name.toLowerCase().includes(q) || i.sku.toLowerCase().includes(q) || i.loc.toLowerCase().includes(q));
+
+    const lowCount = matching.filter(i => i.min > 0 && i.stock < i.min).length;
+    const filtered = lowStockOnly ? matching.filter(i => i.min > 0 && i.stock < i.min) : matching;
+
+    document.getElementById('globalTableBody').innerHTML = filtered.map(r => {
+      const low = r.min > 0 && r.stock < r.min;
+      return `<tr>
+        <td><code>${r.sku}</code></td>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.loc}</td>
+        <td><strong>${r.stock}</strong></td>
+        <td>${r.min}</td>
+        <td>${low ? '<span class="ez-badge b-overdue">Stock bajo</span>' : '<span class="ez-badge b-paid">Disponible</span>'}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="openAdjust(${r.idx})">Ajustar</button></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--ez-ink-3)">No hay registros que coincidan con los filtros.</td></tr>';
+
+    document.getElementById('kpiMatching').textContent = filtered.length;
+    document.getElementById('kpiLocations').textContent = new Set(filtered.map(i => i.loc)).size;
+    document.getElementById('kpiTotalRecords').textContent = inventoryData.length;
+    document.getElementById('kpiLowStock').textContent = lowCount;
+  }
+
+  function openAdjust(idx) {
+    adjustingIndex = idx;
+    const item = inventoryData[idx];
+    document.getElementById('adjItemLabel').textContent = `${item.name} (${item.loc}) — Stock actual: ${item.stock}`;
+    openModal('modalAdjust');
+  }
+
+  function applyAdjustment() {
+    const delta = parseInt(document.getElementById('adjDelta').value || '0', 10);
+    if (adjustingIndex !== null) {
+      inventoryData[adjustingIndex].stock = Math.max(0, inventoryData[adjustingIndex].stock + delta);
+      renderGlobalTable();
+      showToast('Stock actualizado correctamente');
+    }
+    closeModal('modalAdjust');
+  }
+
+  function renderNeeds() {
+    document.getElementById('needsTableBody').innerHTML = needsData.map((n, i) => `
+      <tr>
+        <td><input type="checkbox" ${n.checked ? 'checked' : ''} onchange="needsData[${i}].checked=this.checked;renderNeeds()"></td>
+        <td><strong>${n.name}</strong><br><span class="ez-badge b-neutral">${n.origin}</span></td>
+        <td>${n.req}</td>
+        <td class="cov-wrap">
+          <span style="font-size:12px;font-weight:600">${n.cov}%</span>
+          <div class="cov-track"><div class="cov-fill ${n.cov < 50 ? 'low' : ''}" style="width:${n.cov}%"></div></div>
+        </td>
+        <td><strong>${n.cost}</strong></td>
+        <td>${n.wh}</td>
+        <td><span class="ez-badge ${n.cls}">${n.source}</span></td>
+      </tr>
+    `).join('');
+    document.getElementById('selectedCount').textContent = `${needsData.filter(n => n.checked).length} ítem(s) seleccionado(s)`;
+  }
+
+  function toggleAllNeeds(val) {
+    needsData.forEach(n => n.checked = val);
+    renderNeeds();
+  }
+
+  function createPOFromSelected() {
+    showToast('Borrador de PO pre-llenado desde Necesidades');
+    goView('v3');
+  }
+
+  function assignRouteFromSelected() {
+    showToast('Materiales asignados a Ruta #RT-108');
+    goView('v4');
+  }
+
+  function recalcSF() {
+    const sf = parseFloat(document.getElementById('calcSFInput').value || '0');
+    const bags = Math.ceil(sf / 87.5);
+    document.getElementById('calcSFResult').innerHTML =
+      `Cálculo automático: <strong>CEIL(${sf} / 87.5) = ${bags} Bolsas</strong> · Costo ref.: <strong>$${(bags * 35).toFixed(2)}</strong>`;
+  }
+
+  function updatePoPreview() {
+    const now = document.getElementById('poReceiveNow').checked;
+    const type = document.getElementById('poFulfillment').value;
+    document.getElementById('poModeHint').textContent = now
+      ? 'Marcado: al aprobar ingresa el stock al inventario en 1 solo paso.'
+      : `Desmarcado (${type}): la PO pasa a Ordenada (On order) para recepción parcial o retiro en ruta.`;
+  }
+
+  function approvePO() {
+    const now = document.getElementById('poReceiveNow').checked;
+    document.getElementById('poZeroAlert').style.display = 'none';
+    document.getElementById('poStatusBadge').className = 'ez-badge b-paid';
+    document.getElementById('poStatusBadge').textContent = 'Aprobada';
+    if (now) {
+      receivePartial(1, 20);
+      receivePartial(2, 4);
+    } else {
+      document.getElementById('poAllocBadge').className = 'ez-badge b-partial';
+      document.getElementById('poAllocBadge').textContent = 'Ordenada (On order)';
+      showToast('PO aprobada en estado Ordenada');
+    }
+  }
+
+  function receivePartial(line, qty) {
+    if (line === 1) {
+      document.getElementById('recLine1').textContent = qty;
+      document.getElementById('remLine1').textContent = 20 - qty;
+    } else {
+      document.getElementById('recLine2').textContent = qty;
+      document.getElementById('remLine2').textContent = 4 - qty;
+    }
+    const rem1 = parseInt(document.getElementById('remLine1').textContent, 10);
+    const rem2 = parseInt(document.getElementById('remLine2').textContent, 10);
+    const badge = document.getElementById('poAllocBadge');
+    if (rem1 === 0 && rem2 === 0) {
+      badge.className = 'ez-badge b-paid';
+      badge.textContent = 'Recibida';
+    } else {
+      badge.className = 'ez-badge b-pending';
+      badge.textContent = 'Recibida parcial';
+    }
+    showToast('Recepción registrada en PO #PO-2026-0418');
+  }
+
+  function confirmDriverPickup() {
+    document.getElementById('stStop2').className = 'ez-badge b-paid';
+    document.getElementById('stStop2').textContent = 'Retirado › En tránsito';
+    document.getElementById('mobStop2Badge').className = 'ez-badge b-paid';
+    document.getElementById('mobStop2Badge').textContent = 'En tránsito';
+    showToast('Will Call retirado — Stock en tránsito');
+  }
+
+  function confirmDriverDelivery() {
+    document.getElementById('stStop3').className = 'ez-badge b-paid';
+    document.getElementById('stStop3').textContent = 'Entregado en obra';
+    document.getElementById('mobStop3Badge').className = 'ez-badge b-paid';
+    document.getElementById('mobStop3Badge').textContent = 'Entregado';
+    document.getElementById('routeStateBadge').className = 'ez-badge b-paid';
+    document.getElementById('routeStateBadge').textContent = 'Ruta completada';
+    showToast('Entrega en obra confirmada');
+  }
+
+  function schedulePickup() {
+    document.getElementById('left1').innerHTML = '<span class="ez-badge b-partial">2 Bolsas (Pickup #RT-109)</span>';
+    document.getElementById('closingBlockAlert').className = 'ez-alert a-ok';
+    document.getElementById('closingBlockAlert').innerHTML =
+      '<span>✓</span><div><strong>Listo para cerrar:</strong> Se agendó el retorno (#RT-109) para devolver las 2 Bolsas a Central Warehouse.</div>';
+    document.getElementById('varBadge1').innerHTML = '<span class="ez-badge b-partial">2 devueltas a bodega</span>';
+    showToast('Retorno agendado en 1 clic');
+  }
+
+  function consumeAllStock() {
+    document.getElementById('cons1').textContent = '8 Bolsas';
+    document.getElementById('left1').innerHTML = '<span class="ez-badge b-paid">0 Bolsas</span>';
+    document.getElementById('closingBlockAlert').className = 'ez-alert a-ok';
+    document.getElementById('closingBlockAlert').innerHTML =
+      '<span>✓</span><div><strong>Conciliado:</strong> Todo el stock recibido fue consumido. Proyecto habilitado para cierre.</div>';
+    document.getElementById('varCons1').textContent = '8 Bolsas';
+    document.getElementById('varBadge1').innerHTML = '<span class="ez-badge b-paid">0 (Exacto)</span>';
+    showToast('Consumo total registrado');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  renderGlobalTable();
+  renderNeeds();
+</script>
+</body>
+</html>
