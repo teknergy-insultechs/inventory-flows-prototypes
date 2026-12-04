@@ -1646,7 +1646,7 @@
             <strong style="font-size:13.5px">My Assigned Job Checks</strong>
             <span class="ez-inventory-pill is-info">3 open</span>
           </div>
-          <button type="button" class="v3-jc-list-item active" onclick="showToast('Viewing Job Check #JC-3430')">
+          <button type="button" class="v3-jc-list-item active" id="jcItem-3430" onclick="selectJobCheck('3430')">
             <div style="display:flex;justify-content:space-between;align-items:center">
               <strong style="font-size:13px">#JC-3430 · 511 San Carlos</strong>
               <span class="v3-pill-new">Active</span>
@@ -1654,21 +1654,21 @@
             <div style="font-size:12px;color:var(--ez-ink-3);margin-top:3px">V A CONSTRUCTION · Project #3430</div>
             <div style="font-size:11.5px;color:var(--ez-ink-2);margin-top:4px">Insulation · <span id="jcSidebarSqft">1,400</span> sq ft</div>
           </button>
-          <button type="button" class="v3-jc-list-item" onclick="showToast('Sample Job Check #JC-3442 (Demo preview)')">
+          <button type="button" class="v3-jc-list-item" id="jcItem-3442" onclick="selectJobCheck('3442')">
             <div style="display:flex;justify-content:space-between;align-items:center">
               <strong style="font-size:13px">#JC-3442 · 812 Oakridge Dr</strong>
               <span class="ez-inventory-pill is-low">Pending</span>
             </div>
             <div style="font-size:12px;color:var(--ez-ink-3);margin-top:3px">BAYSIDE BUILDERS · Project #3442</div>
-            <div style="font-size:11.5px;color:var(--ez-ink-2);margin-top:4px">Fireplaces · 2 units</div>
+            <div style="font-size:11.5px;color:var(--ez-ink-2);margin-top:4px">Fireplaces · <span id="jcSidebarSqft-3442">2</span> units</div>
           </button>
-          <button type="button" class="v3-jc-list-item" onclick="showToast('Sample Job Check #JC-3451 (Demo preview)')">
+          <button type="button" class="v3-jc-list-item" id="jcItem-3451" onclick="selectJobCheck('3451')">
             <div style="display:flex;justify-content:space-between;align-items:center">
               <strong style="font-size:13px">#JC-3451 · 204 Marina Way</strong>
               <span class="ez-inventory-pill">Synced</span>
             </div>
             <div style="font-size:12px;color:var(--ez-ink-3);margin-top:3px">PACIFIC HOMES · Project #3451</div>
-            <div style="font-size:11.5px;color:var(--ez-ink-2);margin-top:4px">Insulation · 2,150 sq ft</div>
+            <div style="font-size:11.5px;color:var(--ez-ink-2);margin-top:4px">Insulation · <span id="jcSidebarSqft-3451">2,150</span> sq ft</div>
           </button>
         </div>
 
@@ -1716,6 +1716,13 @@
                 Total Scope Area: <strong id="jcTotalSqft" style="color:var(--ez-green);font-size:15px">1,400 sq ft</strong>
               </div>
             </div>
+            <div id="jcLiveEstPreview" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(27,94,63,.06);border:1px solid rgba(27,94,63,.18);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:12.5px">
+              <div>
+                <strong style="color:var(--ez-green)">⚡ Live Estimate Sync:</strong>
+                <span id="jcLiveEstSummary">4 line items · Est. Subtotal <strong>$7,634.00</strong></span>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="syncJobCheckToEstimate(true)">Open Updated Estimate →</button>
+            </div>
           </div>
 
           <!-- PRIORITY 2: Tentative Start Date, QA & Crew -->
@@ -1741,7 +1748,7 @@
               </div>
               <div class="ez-field">
                 <label>Air Seal Required?</label>
-                <select id="jcAirSeal" onchange="renderWorkOrder()">
+                <select id="jcAirSeal" onchange="syncJobCheckToEstimate(false);renderWorkOrder()">
                   <option value="Yes — Full Attic &amp; Penetrations" selected>Yes — Full Attic &amp; Penetrations</option>
                   <option value="Partial">Partial</option>
                   <option value="No">No</option>
@@ -1945,11 +1952,11 @@
           <div class="ez-doc-head-main">
             <a class="ez-back-btn" href="javascript:void(0)" onclick="goView('v1')">‹ Back to estimates list</a>
             <div class="ez-doc-title-row">
-              <h1 class="ez-doc-title">511 San Carlos Albany, V A CONSTRUCTION</h1>
-              <span class="ez-doc-number">EST-INS-003011</span>
+              <h1 class="ez-doc-title" id="estDocTitle">511 San Carlos Albany, V A CONSTRUCTION</h1>
+              <span class="ez-doc-number" id="estDocNumber">EST-INS-003011</span>
               <span class="ez-status-pill ez-edit-saved">Saved</span>
             </div>
-            <p class="ez-doc-sub">V A CONSTRUCTION · Project #3430 · <a href="javascript:void(0)" onclick="goView('vjc')" class="v3-pill-new" style="text-decoration:none">✓ Synced from Job Check #JC-3430</a></p>
+            <p class="ez-doc-sub"><span id="estDocClientProject">V A CONSTRUCTION · Project #3430</span> · <a href="javascript:void(0)" onclick="goView('vjc')" id="estSyncBadge" class="v3-pill-new" style="text-decoration:none">✓ Synced from Job Check #JC-3430</a></p>
           </div>
           <div class="ez-doc-head-actions">
             <div class="ez-doc-head-buttons">
@@ -4377,9 +4384,10 @@
       const lineQty = Math.max(0, parseFloat(line.qty) || 0);
       if (lineQty <= 0) return;
       const mapped = EST_ITEM_MATERIALS[line.name];
+      const effectiveArea = (typeof line.jcSqft === 'number' && line.jcSqft > 0) ? line.jcSqft : area;
       if (mapped && mapped.length) {
         mapped.forEach(m => {
-          const qty = m.perUnit ? Math.ceil(lineQty) : Math.max(1, Math.ceil((area * lineQty) / m.cov));
+          const qty = m.perUnit ? Math.ceil(lineQty) : Math.max(1, Math.ceil((effectiveArea * lineQty) / m.cov));
           if (byMat.has(m.mat)) {
             byMat.get(m.mat).qty += qty;
           } else {
@@ -6139,15 +6147,116 @@
   }
 
   // ==================== JOB CHECK & WORK ORDER STATE ====================
-  let jcScopeItems = [
-    { id: 1, area: 'Underfloor / Crawlspace', rValue: 'R-30', inches: '9.5"', framing: '24" OC', sqft: 650, space: 'Tight (28" clearance)', notes: 'Use wire supports', done: true },
-    { id: 2, area: 'Exterior Walls', rValue: 'R-15', inches: '3.5"', framing: '16" OC', sqft: 450, space: 'Open framing', notes: 'Mineral wool per Title 24', done: false },
-    { id: 3, area: 'Attic / Flat Ceiling', rValue: 'R-38', inches: '12.0"', framing: '24" OC', sqft: 300, space: 'Standard hatch', notes: 'Air seal penetrations first', done: false }
-  ];
+  const jcPresets = {
+    '3430': {
+      id: '3430', code: 'JC-3430', project: 'Project #3430', client: 'V A CONSTRUCTION',
+      title: '511 San Carlos Albany, V A CONSTRUCTION', estNumber: 'EST-INS-003011',
+      category: 'insulation', airSeal: 'Yes — Full Attic & Penetrations',
+      items: [
+        { id: 1, area: 'Underfloor / Crawlspace', rValue: 'R-30', inches: '9.5"', framing: '24" OC', sqft: 650, space: 'Tight (28" clearance)', notes: 'Use wire supports', done: true },
+        { id: 2, area: 'Exterior Walls', rValue: 'R-15', inches: '3.5"', framing: '16" OC', sqft: 450, space: 'Open framing', notes: 'Mineral wool per Title 24', done: false },
+        { id: 3, area: 'Attic / Flat Ceiling', rValue: 'R-38', inches: '12.0"', framing: '24" OC', sqft: 300, space: 'Standard hatch', notes: 'Air seal penetrations first', done: false }
+      ]
+    },
+    '3442': {
+      id: '3442', code: 'JC-3442', project: 'Project #3442', client: 'BAYSIDE BUILDERS',
+      title: '812 Oakridge Dr, BAYSIDE BUILDERS', estNumber: 'EST-FP-003042',
+      category: 'fireplaces', airSeal: 'No',
+      items: [
+        { id: 101, area: 'Living Room Hearth', rValue: 'R-13', inches: '3.5"', framing: 'N/A', sqft: 1, space: 'Existing chase', notes: 'Direct Vent Zero Clearance unit + vent', done: false },
+        { id: 102, area: 'Chase / Venting', rValue: 'R-13', inches: '3.5"', framing: 'N/A', sqft: 1, space: 'Roof termination', notes: 'Complete 4x6 5/8 vent system', done: false }
+      ]
+    },
+    '3451': {
+      id: '3451', code: 'JC-3451', project: 'Project #3451', client: 'PACIFIC HOMES',
+      title: '204 Marina Way, PACIFIC HOMES', estNumber: 'EST-INS-003051',
+      category: 'insulation', airSeal: 'Partial',
+      items: [
+        { id: 201, area: 'Attic / Rafters', rValue: 'R-30', inches: '9.5"', framing: '24" OC', sqft: 1450, space: 'Cathedral ceiling', notes: 'Open cell spray foam', done: false },
+        { id: 202, area: 'Interior Walls', rValue: 'R-15', inches: '3.5"', framing: '16" OC', sqft: 700, space: 'Open framing', notes: 'Acoustic mineral wool', done: false }
+      ]
+    }
+  };
+  let activeJcId = '3430';
+  let jcScopeItems = jcPresets['3430'].items;
+
+  function selectJobCheck(id) {
+    if (!jcPresets[id]) return;
+    activeJcId = id;
+    const preset = jcPresets[id];
+    jcScopeItems = preset.items;
+    document.querySelectorAll('.v3-jc-list-item').forEach(el => el.classList.remove('active'));
+    document.getElementById('jcItem-' + id)?.classList.add('active');
+    const catEl = document.getElementById('jcCategory');
+    if (catEl) catEl.value = preset.category;
+    const airEl = document.getElementById('jcAirSeal');
+    if (airEl) airEl.value = preset.airSeal;
+    const linkPill = document.getElementById('jcProjectLinkPill');
+    if (linkPill) linkPill.textContent = `Linked: ${preset.project}`;
+    renderJobCheck();
+    syncJobCheckToEstimate(false);
+    showToast(`Loaded Job Check #${preset.code} (${preset.client}) — Estimate updated`);
+  }
 
   function lookupInchesForR(rVal) {
     const found = rValueChart.find(c => c.r === rVal);
     return found ? found.inches : 'Custom';
+  }
+
+  function mapJcRowToEstimateLine(row, cat) {
+    const matMarkup = Math.max(0, parseFloat(document.getElementById('pbDefaultMatMarkup')?.value || '35') || 0);
+    const laborRate = Math.max(0, parseFloat(document.getElementById('estFlatRateInput')?.value || '0.95') || 0.95);
+    const qtyVal = Math.max(0, parseFloat(row.sqft) || 0);
+
+    if (cat === 'fireplaces') {
+      const units = Math.max(1, Math.round(qtyVal));
+      let name = 'Install Direct Vent Zero Clearance Fireplace (Unit Supplied by Contractor)';
+      let unitPrice = 1450;
+      if (/vent|chase/i.test(row.area)) {
+        name = 'COMPLETE VENT SYSTEM';
+        unitPrice = 695;
+      } else if (/patio|outdoor/i.test(row.area)) {
+        name = 'LABOR TO INSTALL A GAS FIREPLACE';
+        unitPrice = 980;
+      }
+      const desc = `${row.area} · ${units} unit(s)${row.space ? ' · ' + row.space : ''}${row.notes ? ' — ' + row.notes : ''}`;
+      return { name, qty: units, price: unitPrice, desc, open: false, jcSqft: units };
+    }
+
+    let name = 'ATTIC CEILING AREAS – High Performance Unfaced Fiberglass Batts';
+    if (/underfloor|crawlspace/i.test(row.area)) {
+      name = 'UNDERFLOOR AREAS – High Performance Unfaced Fiberglass Batts';
+    } else if (/exterior/i.test(row.area)) {
+      name = 'Exterior Walls-High Performance Unfaced Fiberglass Batts';
+    } else if (/interior/i.test(row.area)) {
+      name = 'Interior Walls – High-Performance Unfaced Fiberglass Batts';
+    } else if (/rafter/i.test(row.area)) {
+      name = 'ATTIC ROOF RAFTERS OPEN CELL';
+    }
+
+    const rInfo = rValueChart.find(c => c.r === row.rValue) || { cov: 75, inches: row.inches };
+    const mappedMat = (EST_ITEM_MATERIALS[name] && EST_ITEM_MATERIALS[name][0]) || { cov: rInfo.cov || 75, price: 42 };
+    const bagsNeeded = qtyVal > 0 ? Math.max(1, Math.ceil(qtyVal / (mappedMat.cov || 75))) : 0;
+    const matSell = bagsNeeded * mappedMat.price * (1 + matMarkup / 100);
+    const laborSell = qtyVal * laborRate * 1.45;
+    const linePrice = Math.round(matSell + laborSell);
+    const desc = `${row.area} · ${row.rValue} (${row.inches}) · Framing ${row.framing} · ${qtyVal.toLocaleString()} sq ft${row.space ? ' · ' + row.space : ''}${row.notes ? ' — ' + row.notes : ''}`;
+    return { name, qty: 1, price: linePrice, desc, open: false, jcSqft: qtyVal };
+  }
+
+  function updateJcTotalsUI() {
+    const cat = document.getElementById('jcCategory')?.value || 'insulation';
+    const totalSqft = jcScopeItems.reduce((s, r) => s + (parseFloat(r.sqft) || 0), 0);
+    const unitLabel = cat === 'fireplaces' ? 'units' : 'sq ft';
+    const totalEl = document.getElementById('jcTotalSqft');
+    if (totalEl) totalEl.textContent = `${totalSqft.toLocaleString()} ${unitLabel}`;
+    if (activeJcId === '3430') {
+      const sideEl = document.getElementById('jcSidebarSqft');
+      if (sideEl) sideEl.textContent = totalSqft.toLocaleString();
+    } else {
+      const sideEl = document.getElementById('jcSidebarSqft-' + activeJcId);
+      if (sideEl) sideEl.textContent = totalSqft.toLocaleString();
+    }
   }
 
   function renderJobCheck() {
@@ -6182,23 +6291,15 @@
       <td><button type="button" class="btn btn-light-outline btn-sm" onclick="removeJcRow(${idx})" title="Remove">✕</button></td>
     </tr>`).join('');
 
-    const totalSqft = jcScopeItems.reduce((s, r) => s + (parseFloat(r.sqft) || 0), 0);
-    const totalEl = document.getElementById('jcTotalSqft');
-    const sideEl = document.getElementById('jcSidebarSqft');
-    if (totalEl) totalEl.textContent = `${totalSqft.toLocaleString()} sq ft`;
-    if (sideEl) sideEl.textContent = totalSqft.toLocaleString();
+    updateJcTotalsUI();
+    syncJobCheckToEstimate(false);
     renderWorkOrder();
   }
 
   function updateJcRow(idx, field, val) {
     jcScopeItems[idx][field] = val;
-    if (field === 'sqft') {
-      const totalSqft = jcScopeItems.reduce((s, r) => s + (parseFloat(r.sqft) || 0), 0);
-      const totalEl = document.getElementById('jcTotalSqft');
-      const sideEl = document.getElementById('jcSidebarSqft');
-      if (totalEl) totalEl.textContent = `${totalSqft.toLocaleString()} sq ft`;
-      if (sideEl) sideEl.textContent = totalSqft.toLocaleString();
-    }
+    if (field === 'sqft') updateJcTotalsUI();
+    syncJobCheckToEstimate(false);
     renderWorkOrder();
   }
 
@@ -6209,7 +6310,12 @@
   }
 
   function addJcScopeRow() {
-    jcScopeItems.push({ id: Date.now(), area: 'Interior Walls', rValue: 'R-13', inches: '3.5"', framing: '16" OC', sqft: 250, space: 'Open framing', notes: '', done: false });
+    const cat = document.getElementById('jcCategory')?.value || 'insulation';
+    if (cat === 'fireplaces') {
+      jcScopeItems.push({ id: Date.now(), area: 'Outdoor Patio', rValue: 'R-13', inches: '3.5"', framing: 'N/A', sqft: 1, space: 'Covered patio', notes: '', done: false });
+    } else {
+      jcScopeItems.push({ id: Date.now(), area: 'Interior Walls', rValue: 'R-13', inches: '3.5"', framing: '16" OC', sqft: 250, space: 'Open framing', notes: '', done: false });
+    }
     renderJobCheck();
   }
 
@@ -6221,26 +6327,70 @@
 
   function onJcCategoryChange() {
     const cat = document.getElementById('jcCategory').value;
+    if (jcPresets[activeJcId]) jcPresets[activeJcId].category = cat;
     const estCat = document.getElementById('estCategory');
     if (estCat && (cat === 'insulation' || cat === 'fireplaces')) {
       estCat.value = cat;
-      onEstCategoryChange();
     }
     renderJobCheck();
-    showToast(`Job Check filtered for category: ${cat === 'fireplaces' ? 'Fireplaces' : 'Insulation'}`);
+    showToast(`Job Check & Estimate updated for category: ${cat === 'fireplaces' ? 'Fireplaces' : 'Insulation'}`);
   }
 
-  function syncJobCheckToEstimate() {
+  function syncJobCheckToEstimate(navigate = true) {
+    const preset = jcPresets[activeJcId] || jcPresets['3430'];
+    const cat = document.getElementById('jcCategory')?.value || 'insulation';
+    const airSeal = document.getElementById('jcAirSeal')?.value || 'No';
     const totalSqft = jcScopeItems.reduce((s, r) => s + (parseFloat(r.sqft) || 0), 0);
+
+    // Rebuild Estimate Line Items from Job Check scope rows
+    const generated = jcScopeItems.map(row => mapJcRowToEstimateLine(row, cat));
+    if (cat === 'insulation' && !/^No$/i.test(airSeal) && totalSqft > 0) {
+      const airPrice = /^Partial/i.test(airSeal) ? Math.round(totalSqft * 0.25) : Math.round(totalSqft * 0.45);
+      generated.push({
+        name: 'Air Seal Application (Regular)',
+        qty: 1,
+        price: Math.max(45, airPrice),
+        desc: `Auto-added from Job Check (${airSeal}) · ${totalSqft.toLocaleString()} sq ft`,
+        open: false,
+        jcSqft: totalSqft
+      });
+    }
+
+    estLines.length = 0;
+    generated.forEach(line => estLines.push(line));
+
+    const estCat = document.getElementById('estCategory');
+    if (estCat && (cat === 'insulation' || cat === 'fireplaces')) estCat.value = cat;
+
     const estAreaEl = document.getElementById('estArea');
     const flatSqftEl = document.getElementById('estFlatSqftReadout');
     if (estAreaEl && totalSqft > 0) estAreaEl.value = String(totalSqft);
     if (flatSqftEl && totalSqft > 0) flatSqftEl.value = String(totalSqft);
-    if (typeof recalcEstimate === 'function') recalcEstimate();
+
+    const titleEl = document.getElementById('estDocTitle');
+    const numEl = document.getElementById('estDocNumber');
+    const subEl = document.getElementById('estDocClientProject');
+    const badgeEl = document.getElementById('estSyncBadge');
+    if (titleEl) titleEl.textContent = preset.title;
+    if (numEl) numEl.textContent = preset.estNumber;
+    if (subEl) subEl.textContent = `${preset.client} · ${preset.project}`;
+    if (badgeEl) badgeEl.textContent = `✓ Synced from Job Check #${preset.code} (${jcScopeItems.length} areas · ${totalSqft.toLocaleString()} ${cat === 'fireplaces' ? 'units' : 'sq ft'})`;
+
+    if (typeof renderEstLines === 'function') renderEstLines();
+    if (typeof recalcEstimate === 'function') recalcEstimate(true);
     if (typeof updateEstMargin === 'function') updateEstMargin();
     renderWorkOrder();
-    goView('v0');
-    showToast(`✓ Synced ${jcScopeItems.length} Job Check scope areas (${totalSqft} sq ft) to Estimate EST-INS-003011`);
+
+    const newSubtotal = estLines.reduce((a, l) => a + l.qty * l.price, 0);
+    const liveSummaryEl = document.getElementById('jcLiveEstSummary');
+    if (liveSummaryEl) {
+      liveSummaryEl.innerHTML = `${estLines.length} line item${estLines.length === 1 ? '' : 's'} · ${totalSqft.toLocaleString()} ${cat === 'fireplaces' ? 'units' : 'sq ft'} · Est. Subtotal <strong>${estMoney(newSubtotal)}</strong>`;
+    }
+
+    if (navigate) {
+      goView('v0');
+      showToast(`✓ Synced #${preset.code} → ${preset.estNumber} (${estLines.length} items · ${estMoney(newSubtotal)})`);
+    }
   }
 
   // ==================== FLAT RATE LABOR (PHASE 1) & LABOR-ONLY ====================
